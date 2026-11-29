@@ -1,4 +1,4 @@
-"""VAYSHA Me – home screen, touch targets, demo warnings, icons and manifest, in headless Chrome.
+"""Surface Me – home screen, touch targets, demo warnings, icons and manifest, in headless Chrome.
 Run: python3 -m http.server 8765 &  then  python3 test/me_e2e.py   (DEMO_URL overrides the base)"""
 import asyncio, os, json, io
 from playwright.async_api import async_playwright
@@ -23,7 +23,7 @@ async def main():
         hs = [(await acts.nth(i).bounding_box())['height'] for i in range(3)]
         check('actions are large touch targets (≥ 56 px)', min(hs) >= 56, hs)
         check('map action keeps the existing URL ../map/', await acts.nth(0).get_attribute('href') == '../map/')
-        check('analyses action opens VAYSHA Lab ../', await acts.nth(2).get_attribute('href') == '../')
+        check('analyses action opens Point Surface Lab ../', await acts.nth(2).get_attribute('href') == '../')
         tb = pg.locator('#tabbar button'); th = [(await tb.nth(i).bounding_box())['height'] for i in range(await tb.count())]
         check('tab bar buttons ≥ 44 px in app mode', min(th) >= 44, th)
         demo = await pg.inner_text('.demo')
@@ -40,7 +40,7 @@ async def main():
         # manifest and icons
         m = await pg.evaluate("fetch('manifest.json?v=ps4').then(r=>r.json())")
         check('manifest keeps id /me/, start_url and scope (installed apps stay compatible)', m['id'] == '/me/' and m['start_url'] == '/me/?app=1' and m['scope'] == '/')
-        check('manifest name VAYSHA Me', m['name'] == 'VAYSHA Me')
+        check('manifest name Surface Me', m['name'] == 'Surface Me')
         sizes = {}
         for ic in m['icons']:
             r = await pg.request.get(BASE + 'me/' + ic['src'])
