@@ -113,7 +113,7 @@ async def main():
 
         # ---------- brand in Lab / reports ----------
         js = await (await b.new_context()).request.get(BASE + 'js/report.js'); rj = await js.text()
-        check('PDF report header and filename use Surface Monitor', "doc.text('Surface Monitor'" in rj and "'Surface Monitor_report_'" in rj and 'accuracy of Creamino' not in rj)
+        check('PDF report header and filename use Surface Monitor', "doc.text('Surface Monitor'" in rj and "'SurfaceMonitor_report_'" in rj and 'accuracy of Creamino' not in rj)
         app = await (await (await b.new_context()).request.get(BASE + 'js/app.js')).text()
         check('PR#5 Lab synthetic note names Surface Monitor', 'not the accuracy of Surface Monitor' in app)
         fj = await (await (await b.new_context()).request.get(BASE + 'js/field.js')).text()
@@ -125,10 +125,10 @@ async def main():
         await pg.click('button[data-view=report]'); await pg.wait_for_timeout(300)
         async with pg.expect_download(timeout=30000) as dl: await pg.click('#pGo')
         d = await dl.value; data = open(await d.path(), 'rb').read()
-        check('PDF downloads as Surface Monitor_report_…pdf', d.suggested_filename.startswith('Surface Monitor_report_') and data[:4] == b'%PDF', d.suggested_filename)
+        check('PDF downloads as SurfaceMonitor_report_…pdf', d.suggested_filename.startswith('SurfaceMonitor_report_') and data[:4] == b'%PDF', d.suggested_filename)
         await ctx.close()
         pv = await (await (await b.new_context()).request.get(BASE + 'map/privacy.html')).text()
-        check('privacy page branded Surface Monitor', 'Creamino' not in pv and 'Surface Monitor' in pv)
+        check('privacy page branded Surface Map', 'Creamino' not in pv and 'Surface Map' in pv)
 
         # ---------- icons: real pixels ----------
         rq = (await b.new_context()).request
@@ -158,10 +158,10 @@ async def main():
         check('PR#6 service worker installs and controls the page', ctl)
         await pg.wait_for_timeout(800)
         keys = await pg.evaluate('caches.keys()')
-        check('PR#6 cache named vaysha-me-v5', 'vaysha-me-v5' in keys, keys)
+        check('PR#6 cache named surface-me-v6', 'surface-me-v6' in keys, keys)
         check('PR#6 old creamino-me-v4 cache removed after update', 'creamino-me-v4' not in keys, keys)
         check('PR#6 unrelated caches on the origin are kept', 'other-app-v1' in keys, keys)
-        shell = await pg.evaluate("caches.open('vaysha-me-v5').then(c=>c.keys()).then(k=>k.map(r=>new URL(r.url).pathname))")
+        shell = await pg.evaluate("caches.open('surface-me-v6').then(c=>c.keys()).then(k=>k.map(r=>new URL(r.url).pathname))")
         check('PR#6 app shell and icons precached', all(x in shell for x in ['/me/index.html', '/me/manifest.json', '/me/icon-180.png', '/me/icon-maskable-512.png']), len(shell))
         await ctx.set_offline(True)
         await pg.goto(BASE + 'me/?app=1&offline=1'); await pg.wait_for_timeout(800)
