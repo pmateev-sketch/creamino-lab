@@ -166,7 +166,7 @@
         c.log.map(function (l) { return [l.time, l.action, (l.from ? l.from + ' -> ' : '') + l.to, String(l.reason).slice(0, 60)]; }), { fs: 7.5 });
     }
 
-    var name = 'Surface Monitor_report_' + c.ds.id + '_' + (c.session === 'ALL' ? 'all' : c.session) + '_' + gen.toISOString().slice(0, 10) + '.pdf';
+    var name = 'SurfaceMonitor_report_' + c.ds.id + '_' + (c.session === 'ALL' ? 'all' : c.session) + '_' + gen.toISOString().slice(0, 10) + '.pdf';
     return { name: name, blob: doc.output('blob'), pages: page };
   }
 
