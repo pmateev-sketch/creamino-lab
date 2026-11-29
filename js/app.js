@@ -1,4 +1,4 @@
-/* VAYSHA Software Demo – application shell and modules. */
+/* Surface Monitor Software Demo – application shell and modules. */
 (function () {
   'use strict';
   var CR = window.CR, S = CR.stats, fmt = CR.fmt;
@@ -162,7 +162,7 @@
   function renderShell() {
     var d = ds();
     $('#nav').innerHTML = VIEWS.map(function (v, i) { return '<button data-view="' + v[0] + '" class="' + (state.view === v[0] ? 'on' : '') + '"><span class="n">' + (i ? i : '') + '</span>' + h(v[1]) + '</button>'; }).join('') +
-      '<div class="foot">Point Surface · VAYSHA Software Demo v1.0<br>Synthetic data generator ' + CR.synthetic.SPEC.id + '</div>';
+      '<div class="foot">Point Surface · Surface Monitor Software Demo v1.0<br>Synthetic data generator ' + CR.synthetic.SPEC.id + '</div>';
     $('#dsSelect').innerHTML = state.datasets.map(function (x) { return '<option value="' + h(x.id) + '"' + (x.id === d.id ? ' selected' : '') + '>' + h(x.name || x.id) + '</option>'; }).join('');
     $('#sessSelect').innerHTML = '<option value="ALL">All sessions</option>' + sessionsOf(d).map(function (s) { return '<option value="' + h(s.id) + '"' + (s.id === state.session ? ' selected' : '') + '>' + h(s.id + ' · ' + s.label) + '</option>'; }).join('');
     $('#sessSelect').value = state.session;
@@ -192,10 +192,10 @@
   /* ---------- Home ---------- */
   function vHome(el) {
     el.innerHTML =
-      '<section class="hero"><div><div class="tagline">Smart Sports Surface Intelligence Platform</div><h1>VAYSHA</h1><p style="font-size:18px;color:#fff;margin:4px 0 10px">Every Athlete. Every Surface.</p>' +
-      '<p>Interactive software demo of the VAYSHA platform by Point Surface: data management, analytics, model validation, spatial interpolation, surface risk scoring and reporting – all computed live in your browser.</p>' +
-      '<div class="actions"><button class="btn cyan" id="startBtn">START DEMO</button><button class="btn ghost" style="color:#fff;border-color:#4A6079" id="sampleBtn">LOAD SAMPLE SESSION</button><button class="btn ghost" style="color:#fff;border-color:#4A6079" id="walk2">Guided walkthrough</button><a class="btn cyan" href="map/" style="display:inline-flex;align-items:center;text-decoration:none">VAYSHA Explore · Satellite Map</a></div><p style="font-size:13px;margin:14px 0 0;color:#cae5ea">2027 pilot proposal · 10 natural-grass pitches · 30 / 60 / 90-day assessment. Proposal only; not an approved government project.</p></div>' +
-      '<div class="note bad" style="margin:0">This is a <b>software demo</b>. It runs on <b>' + h(CR.synthetic.SPEC.id) + '</b>, a programmatically generated dataset. Results show how the software works – they are not measurements and are not evidence of VAYSHA’s accuracy.</div></section>' +
+      '<section class="hero"><div><div class="tagline">Smart Sports Surface Intelligence Platform</div><h1>Surface Monitor</h1><p style="font-size:18px;color:#fff;margin:4px 0 10px">Every Athlete. Every Surface.</p>' +
+      '<p>Interactive software demo of the Surface Monitor platform by Point Surface: data management, analytics, model validation, spatial interpolation, surface risk scoring and reporting – all computed live in your browser.</p>' +
+      '<div class="actions"><button class="btn cyan" id="startBtn">START DEMO</button><button class="btn ghost" style="color:#fff;border-color:#4A6079" id="sampleBtn">LOAD SAMPLE SESSION</button><button class="btn ghost" style="color:#fff;border-color:#4A6079" id="walk2">Guided walkthrough</button><a class="btn cyan" href="map/" style="display:inline-flex;align-items:center;text-decoration:none">Surface Map · Satellite Map</a></div><p style="font-size:13px;margin:14px 0 0;color:#cae5ea">2027 pilot proposal · 10 natural-grass pitches · 30 / 60 / 90-day assessment. Proposal only; not an approved government project.</p></div>' +
+      '<div class="note bad" style="margin:0">This is a <b>software demo</b>. It runs on <b>' + h(CR.synthetic.SPEC.id) + '</b>, a programmatically generated dataset. Results show how the software works – they are not measurements and are not evidence of Surface Monitor’s accuracy.</div></section>' +
       '<div class="tiles">' + [
         ['dashboard', 'Field Monitoring', 'KPIs and a live field map per session.'],
         ['explorer', 'Data Analytics & Reporting', 'Explore, filter, import and export observations.'],
@@ -326,7 +326,7 @@
       var header = '# ' + d.id + ' v' + (d.version || '1') + ' · status: ' + d.status + ' · exported ' + nowISO() + (d.status === STATUS[0] ? ' · SYNTHETIC DEMONSTRATION DATA — NOT EXPERIMENTALLY VALIDATED' : '') + '\n';
       download((d.id + (state.session !== 'ALL' ? '_' + state.session : '') + '.csv'), header + csv, 'text/csv');
     };
-    $('#eTemplate').onclick = function () { download('vaysha_import_template.csv', 'obs_id,session,point,x,y,vwc_ref,gmax_ref,f1,f4,f7\nS1-P1,S1,P1,10,10,22.5,85.0,,,\n', 'text/csv'); };
+    $('#eTemplate').onclick = function () { download('surface_monitor_import_template.csv', 'obs_id,session,point,x,y,vwc_ref,gmax_ref,f1,f4,f7\nS1-P1,S1,P1,10,10,22.5,85.0,,,\n', 'text/csv'); };
     $('#eImport').onchange = function () { var f = this.files[0]; if (!f) return; var rd = new FileReader(); rd.onload = function () { importFlow(f.name, String(rd.result)); }; rd.readAsText(f); this.value = ''; };
   }
   function download(name, content, type) {
@@ -386,7 +386,7 @@
       '<div class="controls"><label>Variable<select id="aT">' + opt('vwc_ref', 'VWC – volumetric water content', u.target) + opt('gmax_ref', 'Gmax – impact hardness', u.target) + '</select></label>' +
       '<label>Predictions from<select id="aM">' + Object.keys(METHODS).map(function (k) { return opt(k, METHODS[k], u.method); }).join('') + '</select></label>' +
       '<label>Session<select id="aS"><option value="ALL">All sessions</option>' + sessionsOf(d).map(function (s) { return opt(s.id, s.id, state.session); }).join('') + '</select></label></div>' +
-      (syn ? '<div class="note bad">Results from SYNTHETIC DEMONSTRATION DATA. They demonstrate the software, not the accuracy of VAYSHA.</div>' : '') +
+      (syn ? '<div class="note bad">Results from SYNTHETIC DEMONSTRATION DATA. They demonstrate the software, not the accuracy of Surface Monitor.</div>' : '') +
       (u.method === 'insample' ? '<div class="note">In-sample fit: the model is tested on the same data it was trained on. This is optimistic and shown only for comparison.</div>' : '') +
       (u.method === 'kfold' ? '<div class="note info">Random K-fold mixes observations of the same session in training and test. Use LOSO or grouped CV for an estimate on unseen sessions.</div>' : '') +
       (res.warnings && res.warnings.length ? '<div class="note">' + res.warnings.map(h).join('<br>') + '</div>' : '') +
@@ -596,7 +596,7 @@
     $$('[data-chg]', el).forEach(function (b) { b.onclick = function () { statusModal(b.dataset.chg); }; });
     $$('[data-use]', el).forEach(function (b) { b.onclick = function () { state.activeId = b.dataset.use; state.session = 'ALL'; render(); }; });
     $$('[data-rules]', el).forEach(function (b) { b.onclick = function () { var x = state.datasets.filter(function (q) { return q.id === b.dataset.rules; })[0]; openModal('<h3>Generation rules · ' + h(x.id) + '</h3><ol style="font-size:13px">' + x.rules.map(function (r) { return '<li>' + h(r) + '</li>'; }).join('') + '</ol><div class="flex" style="justify-content:flex-end"><button class="btn" data-close>Close</button></div>'); }; });
-    $('#logCsv').onclick = function () { download('vaysha_provenance_log.csv', CR.csv.toCSV(state.log, ['time', 'dataset', 'action', 'from', 'to', 'by', 'reason'].map(function (k) { return { key: k }; })), 'text/csv'); };
+    $('#logCsv').onclick = function () { download('surface_monitor_provenance_log.csv', CR.csv.toCSV(state.log, ['time', 'dataset', 'action', 'from', 'to', 'by', 'reason'].map(function (k) { return { key: k }; })), 'text/csv'); };
     $('#dsJson').onclick = function () { var x = Object.assign({}, ds()); delete x._cache; download(x.id + '.json', JSON.stringify(x, null, 2), 'application/json'); };
   }
   function provCard(x) {

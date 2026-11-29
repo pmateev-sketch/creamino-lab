@@ -1,4 +1,4 @@
-"""VAYSHA QA – regression tests for PR #5 (demo provenance, CRIO, ski labels) and PR #6
+"""Surface Monitor QA – regression tests for PR #5 (demo provenance, CRIO, ski labels) and PR #6
 (isolated service-worker cache, navigation-only offline fallback), plus credibility labels,
 brand, icon geometry, small-phone layout and page health. Headless Chrome.
 Run: python3 -m http.server 8765 &  then  python3 test/vaysha_qa_e2e.py   (DEMO_URL overrides the base)"""
@@ -61,7 +61,7 @@ async def main():
         check('PR#5 ski labels describe snow only, not "Добри" piste conditions', "'Сняг: повече'" in src and "'Добри'" not in src and "'Няма сняг за ски'" not in src)
         await ctx.close()
 
-        # ---------- VAYSHA Me on two iPhone sizes ----------
+        # ---------- Surface Me on two iPhone sizes ----------
         for (w, h, nm) in [(375, 667, 'iPhone SE'), (390, 844, 'iPhone 14')]:
             ctx = await b.new_context(viewport={'width': w, 'height': h}, device_scale_factor=2, is_mobile=True, has_touch=True)
             pg = await ctx.new_page(); errs = []; pg.on('pageerror', lambda e, errs=errs: errs.append(str(e)))
@@ -103,7 +103,7 @@ async def main():
         sc = await pg.inner_text('#screen')
         check('PR#5 site card says synthetic, not today', 'ДЕМО · СИНТЕТИЧНИ ДАННИ, НЕ ОТ ДНЕС' in sc.upper() and 'не реални TDR/Clegg или Wi-Fi измервания' in sc)
         src = await (await pg.request.get(BASE + 'me/')).text()
-        check('PR#5 cup shows VAYSHA, not CREAMINO', '>VAYSHA</text>' in src and '>CREAMINO</text>' not in src)
+        check('PR#5 cup shows Surface Monitor, not CREAMINO', '>Surface Monitor</text>' in src and '>CREAMINO</text>' not in src)
         check('CRIO never shown as installed or nearby', all(x not in src for x in ['CRIO Берое', 'Най-близка CRIO', 'на 120 m', 'най-близка CRIO машина: 1.3', 'рецептата е заредена']))
         check('WADA/allergy check not claimed as done', 'проверени ✓' not in src and 'проверка предстои' in src)
         check('home signal for a real stadium says example values', 'Примерни стойности за демонстрация, не измерване на стадиона' in src and 'рискът расте след 60-ата минута' not in src)
@@ -113,11 +113,11 @@ async def main():
 
         # ---------- brand in Lab / reports ----------
         js = await (await b.new_context()).request.get(BASE + 'js/report.js'); rj = await js.text()
-        check('PDF report header and filename use VAYSHA', "doc.text('VAYSHA'" in rj and "'VAYSHA_report_'" in rj and 'accuracy of Creamino' not in rj)
+        check('PDF report header and filename use Surface Monitor', "doc.text('Surface Monitor'" in rj and "'SurfaceMonitor_report_'" in rj and 'accuracy of Creamino' not in rj)
         app = await (await (await b.new_context()).request.get(BASE + 'js/app.js')).text()
-        check('PR#5 Lab synthetic note names VAYSHA', 'not the accuracy of VAYSHA' in app)
+        check('PR#5 Lab synthetic note names Surface Monitor', 'not the accuracy of Surface Monitor' in app)
         fj = await (await (await b.new_context()).request.get(BASE + 'js/field.js')).text()
-        check('storage/format identifiers kept for compatibility', "'creamino-field-1.0'" in fj and "'creamino-field-zip-1'" in fj and 'VAYSHA™ Field Session Report' in fj)
+        check('storage/format identifiers kept for compatibility', "'creamino-field-1.0'" in fj and "'creamino-field-zip-1'" in fj and 'Surface Monitor Field Session Report' in fj)
         fs = await (await (await b.new_context()).request.get(BASE + 'js/fieldstore.js')).text()
         check('IndexedDB name unchanged (no data loss)', "'creamino-field'" in fs)
         ctx = await b.new_context(viewport={'width': 1366, 'height': 900}, accept_downloads=True); pg = await ctx.new_page()
@@ -125,10 +125,10 @@ async def main():
         await pg.click('button[data-view=report]'); await pg.wait_for_timeout(300)
         async with pg.expect_download(timeout=30000) as dl: await pg.click('#pGo')
         d = await dl.value; data = open(await d.path(), 'rb').read()
-        check('PDF downloads as VAYSHA_report_…pdf', d.suggested_filename.startswith('VAYSHA_report_') and data[:4] == b'%PDF', d.suggested_filename)
+        check('PDF downloads as SurfaceMonitor_report_…pdf', d.suggested_filename.startswith('SurfaceMonitor_report_') and data[:4] == b'%PDF', d.suggested_filename)
         await ctx.close()
         pv = await (await (await b.new_context()).request.get(BASE + 'map/privacy.html')).text()
-        check('privacy page branded VAYSHA', 'Creamino' not in pv and 'VAYSHA' in pv)
+        check('privacy page branded Surface Map', 'Creamino' not in pv and 'Surface Map' in pv)
 
         # ---------- icons: real pixels ----------
         rq = (await b.new_context()).request
@@ -158,10 +158,10 @@ async def main():
         check('PR#6 service worker installs and controls the page', ctl)
         await pg.wait_for_timeout(800)
         keys = await pg.evaluate('caches.keys()')
-        check('PR#6 cache named vaysha-me-v5', 'vaysha-me-v5' in keys, keys)
+        check('PR#6 cache named surface-me-v6', 'surface-me-v6' in keys, keys)
         check('PR#6 old creamino-me-v4 cache removed after update', 'creamino-me-v4' not in keys, keys)
         check('PR#6 unrelated caches on the origin are kept', 'other-app-v1' in keys, keys)
-        shell = await pg.evaluate("caches.open('vaysha-me-v5').then(c=>c.keys()).then(k=>k.map(r=>new URL(r.url).pathname))")
+        shell = await pg.evaluate("caches.open('surface-me-v6').then(c=>c.keys()).then(k=>k.map(r=>new URL(r.url).pathname))")
         check('PR#6 app shell and icons precached', all(x in shell for x in ['/me/index.html', '/me/manifest.json', '/me/icon-180.png', '/me/icon-maskable-512.png']), len(shell))
         await ctx.set_offline(True)
         await pg.goto(BASE + 'me/?app=1&offline=1'); await pg.wait_for_timeout(800)
@@ -169,7 +169,7 @@ async def main():
         miss = await pg.evaluate("fetch('/me/does-not-exist.json').then(r=>'status '+r.status+' '+r.headers.get('content-type')).catch(e=>'network error')")
         check('PR#6 offline missing asset is an error, not index.html', miss == 'network error', miss)
         cached = await pg.evaluate("fetch('/me/manifest.json').then(r=>r.json()).then(j=>j.name).catch(()=>null)")
-        check('PR#6 offline cached asset still served', cached == 'VAYSHA Me', cached)
+        check('PR#6 offline cached asset still served', cached == 'Surface Me', cached)
         await ctx.set_offline(False)
         await pg.reload(); await pg.wait_for_timeout(800)
         fresh = await pg.evaluate("fetch('/me/sw.js',{cache:'no-store'}).then(r=>r.ok)")
@@ -178,7 +178,7 @@ async def main():
 
         # ---------- manifest ----------
         m = await (await (await b.new_context()).request.get(BASE + 'me/manifest.json')).json()
-        check('manifest: name, colours, display standalone, id/scope unchanged', m['name'] == 'VAYSHA Me' and m['background_color'].lower() == '#0c2730' and m['theme_color'].lower() == '#0c2730' and m.get('display') == 'standalone' and m['id'] == '/me/')
+        check('manifest: name, colours, display standalone, id/scope unchanged', m['name'] == 'Surface Me' and m['background_color'].lower() == '#0c2730' and m['theme_color'].lower() == '#0c2730' and m.get('display') == 'standalone' and m['id'] == '/me/')
 
         # ---------- tablet ----------
         ctx = await b.new_context(viewport={'width': 820, 'height': 1180}, device_scale_factor=2, has_touch=True, is_mobile=True)

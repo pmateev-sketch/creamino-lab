@@ -1,6 +1,6 @@
-/* VAYSHA Me service worker — isolated cache with offline navigation fallback only. */
-const CACHE='vaysha-me-v5';
-const OWNED_PREFIXES=['creamino-me-','vaysha-me-'];
+/* Surface Me service worker — isolated cache with offline navigation fallback only. */
+const CACHE='surface-me-v6';
+const OWNED_PREFIXES=['creamino-me-','vaysha-me-','surface-me-'];
 const SHELL=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png','./icon-180.png','./favicon-32.png','./icon-maskable-192.png','./icon-maskable-512.png','./point-surface-icon.svg','./bsr_golf.json','./run_pld.json','./run_vrn.json'];
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(SHELL)).then(()=>self.skipWaiting()));

@@ -1,8 +1,8 @@
 {
   "id": "/me/",
-  "name": "VAYSHA Me",
-  "short_name": "VAYSHA",
-  "description": "VAYSHA Me от Point Surface: спортни терени, карта, демо показатели и информация за спортисти.",
+  "name": "Surface Me",
+  "short_name": "Surface Me",
+  "description": "Surface Me от Point Surface: карта на терените, активности и демонстрационни показатели.",
   "start_url": "/me/?app=1",
   "scope": "/",
   "display": "standalone",
