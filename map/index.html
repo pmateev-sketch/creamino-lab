@@ -43,6 +43,8 @@ footer{font-size:12px;color:var(--mute);padding:8px 16px;background:#fff;border-
 button:focus-visible,input:focus-visible,select:focus-visible,li:focus-visible{outline:3px solid var(--ref);outline-offset:2px}
 @media(max-width:600px){header{padding:8px 10px;gap:6px}header b{font-size:15px}header>a[href*='pointsurface.com/creamino']{display:none}.tabs{flex-wrap:nowrap;overflow-x:auto;margin-left:0;width:100%;scrollbar-width:none}.tab{flex:none;min-height:38px;padding:0 12px;font-size:13px}}
 @media(max-width:860px){main{grid-template-columns:minmax(0,1fr);grid-template-rows:68vh auto}aside{border-left:0;border-top:1px solid var(--line);overflow:visible}ul{max-height:50vh}}
+.field-checks{margin-top:16px;border-top:1px solid var(--line);padding-top:4px}.field-checks summary{font-weight:650;cursor:pointer;margin:8px 0}.check-records article{border:1px solid var(--line);border-radius:8px;margin:10px 0;padding:8px}.check-records h4{margin:0}.check-records p{margin:6px 0;font-size:13px}.check-print{margin-top:8px}.check-print:disabled{opacity:.5;cursor:default}
+@media print{body{display:block;background:#fff}header,#map,#browse-panel,#indices,footer,.league-panel>div.league-form,.league-message,.league-goto,.league-journal,.field-checks>details,.check-records details,.check-print,.check-status{display:none!important}main{display:block;height:auto}#league-panel{display:block;overflow:visible;border:0;padding:0}.check-records article{break-inside:avoid}}
 </style></head><body>
 <header><b>Ω Surface Map · Сателитна карта</b><a href="https://pointsurface.com/creamino/">Point Surface</a>
 <nav class="tabs" aria-label="Изглед на картата"><button class="tab" id="league-mode" type="button" aria-pressed="true">Стадиони по лиги</button><button class="tab" data-v="turf" aria-selected="true">Тревни терени</button><button class="tab" data-v="piste" aria-selected="false">Ски писти</button><button class="tab" data-v="water" aria-selected="false">Открити води</button><button class="tab" data-v="active" aria-selected="false">Активни места</button></nav><a class="method-link" href="#indices">Методика</a></header>
@@ -205,6 +207,98 @@ function syncWorkspace(){
 $('league-mode').onclick=()=>{leagueMode=true;lg='';setView('turf');$('league-title').focus()};
 for(const t of document.querySelectorAll('.tab[data-v]'))t.onclick=()=>{leagueMode=false;setView(t.dataset.v)};
 document.querySelector('.method-link').addEventListener('click',()=>showIndices());
+function mountFieldChecks(target, venueKey) {
+  const key='surface-field-checks:'+venueKey;
+  const form=target.querySelector('.check-new');
+  const list=target.querySelector('.check-records');
+  const status=target.querySelector('.check-status');
+  const today=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Sofia'}).format(new Date());
+  form.elements.date.value=today();
+  form.elements.date.max=today();
+  const metrics={tdr:['Влажност (TDR)','% об.'],clegg:['Твърдост (Clegg)','Gmax']};
+  function read(){
+    const value=JSON.parse(localStorage.getItem(key)||'[]');
+    return Array.isArray(value)?value:[];
+  }
+  function save(entries){
+    localStorage.setItem(key,JSON.stringify(entries));
+    render(entries);
+  }
+  function record(data){
+    const value=Number(data.get('value'));
+    return {date:data.get('date'),value,device:data.get('device').trim()};
+  }
+  function render(entries){
+    list.replaceChildren();
+    for(const entry of [...entries].reverse()){
+      const card=document.createElement('article');
+      const [metric,unit]=metrics[entry.metric];
+      card.innerHTML=`<h4>${esc(entry.zone)} · ${metric}</h4>
+        ${entry.reason?'<p>'+esc(entry.reason)+'</p>':''}
+        <p>Първо измерване · ${esc(entry.before.date)} · <b>${entry.before.value} ${unit}</b> · ${esc(entry.before.device)}</p>`;
+      if(entry.after){
+        const delta=entry.after.value-entry.before.value;
+        const change=new Intl.NumberFormat('bg',{maximumFractionDigits:2,signDisplay:'exceptZero'}).format(delta);
+        const result=document.createElement('p');
+        result.textContent=`${entry.activity} · ${entry.activityDate}. Повторно измерване · ${entry.after.date} · ${entry.after.value} ${unit} · ${entry.after.device}. Разлика: ${change} ${entry.metric==='tdr'?'процентни пункта':unit}.`;
+        card.append(result);
+      }else{
+        const repeat=document.createElement('details');
+        repeat.innerHTML=`<summary>Добави дейност и повторно измерване</summary>
+          <form class="league-form">
+            <label>Дейност <select name="activity"><option>Аерация</option><option>Опесъчаване</option><option>Подсяване</option><option>Полагане или смяна на чим</option><option>Поливане</option><option>Друга</option></select></label>
+            <label>Дата на дейността <input type="date" name="activityDate" required></label>
+            <label>Дата на повторната проверка <input type="date" name="date" required></label>
+            <label>Стойност (${unit}) <input type="number" name="value" min="0" ${entry.metric==='tdr'?'max="100"':''} step="any" required></label>
+            <label>Уред и настройка <input name="device" maxlength="100" required></label>
+            <button type="submit">Запази повторната проверка</button>
+          </form><p role="status"></p>`;
+        const next=repeat.querySelector('form');
+        for(const name of ['activityDate','date']){
+          next.elements[name].min=entry.before.date;
+          next.elements[name].max=today();
+          next.elements[name].value=today();
+        }
+        next.elements.device.value=entry.before.device;
+        next.onsubmit=event=>{
+          event.preventDefault();
+          const data=new FormData(next), after=record(data), activityDate=data.get('activityDate');
+          if(after.date<activityDate){repeat.querySelector('[role=status]').textContent='Повторното измерване трябва да е на или след датата на дейността.';return;}
+          if(!after.device){repeat.querySelector('[role=status]').textContent='Посочи уреда и настройката.';return;}
+          try{
+            save(read().map(row=>row.id===entry.id?{...row,activity:data.get('activity'),activityDate,after}:row));
+            status.textContent='Повторната проверка е запазена.';
+          }catch{status.textContent='Проверката не можа да се запази.';}
+        };
+        card.append(repeat);
+      }
+      list.append(card);
+    }
+    target.querySelector('.check-print').disabled=!entries.length;
+  }
+  function setMetric(){
+    const tdr=form.elements.metric.value==='tdr';
+    form.elements.value.max=tdr?'100':'';
+    target.querySelector('.check-unit').textContent=tdr?'% об.':'Gmax';
+  }
+  form.elements.metric.onchange=setMetric;
+  setMetric();
+  form.onsubmit=event=>{
+    event.preventDefault();
+    const data=new FormData(form), before=record(data), zone=data.get('zone').trim();
+    if(!zone||!before.device){status.textContent='Посочи точката и уреда.';return;}
+    try{
+      save([...read(),{id:crypto.randomUUID(),zone,metric:data.get('metric'),reason:data.get('reason').trim(),before}]);
+      form.elements.zone.value='';
+      form.elements.reason.value='';
+      form.elements.value.value='';
+      status.textContent='Първото измерване е запазено.';
+    }catch{status.textContent='Проверката не можа да се запази.';}
+  };
+  target.querySelector('.check-print').onclick=()=>window.print();
+  try{render(read());}catch{status.textContent='Записите са недостъпни в този браузър.';}
+}
+let pilotPending=new URLSearchParams(location.search).get("pilot")==="lazur";
 function updateLeaguePanel() {
   const panel=$('league-panel');
   if(!D||!LGT||!panel)return;
@@ -212,13 +306,14 @@ function updateLeaguePanel() {
   const stadium=panel.querySelector('[name=stadium]');
   const detail=panel.querySelector('.league-detail');
   const message=panel.querySelector('.league-message');
+  if(pilotPending)league.value='2';
   const venues=new Map();
   for(const team of LGT.teams.filter(t=>String(t[0])===league.value)){
     const key=team[4]+','+team[5];
     if(!venues.has(key))venues.set(key,{team,clubs:[]});
     venues.get(key).clubs.push(team[1]);
   }
-  const current=stadium.value;
+  const current=pilotPending?'42.51244,27.47038':stadium.value;
   stadium.replaceChildren(new Option('Избери стадион',''));
   for(const [key,{team,clubs}] of [...venues].sort((a,b)=>a[1].team[3].localeCompare(b[1].team[3],'bg'))){
     stadium.add(new Option(team[3]+' · '+team[2]+' · '+clubs.join(' / '),key));
@@ -236,6 +331,24 @@ function updateLeaguePanel() {
       <p>${matched ? 'NDVI '+esc(matched[10]??'–')+' · NDMI '+esc(matched[11]??'–')+' · снимка '+esc(matched[12]??'–') : 'Липсва съвпадащ терен със сателитни данни.'}</p>
       ${history?'<h4>Лятна сравнителна оценка по години</h4>'+histSVG(history):''}
       <button type="button" class="league-goto">Покажи на картата</button>
+            <section class="field-checks" aria-label="Полеви проверки">
+        <h4>Полеви проверки</h4>
+        <details><summary>Нова проверка</summary>
+          <form class="league-form check-new">
+            <label>Зона или постоянна точка <input name="zone" maxlength="100" required placeholder="Напр. Пред северната врата · Т1"></label>
+            <label>Причина за проверката <input name="reason" maxlength="200" placeholder="Напр. протрита трева"></label>
+            <label>Показател <select name="metric"><option value="tdr">Влажност (TDR)</option><option value="clegg">Твърдост (Clegg)</option></select></label>
+            <label>Дата на измерването <input type="date" name="date" required></label>
+            <label>Стойност (<span class="check-unit"></span>) <input name="value" type="number" min="0" step="any" required></label>
+            <label>Уред и настройка <input name="device" maxlength="100" required></label>
+            <button type="submit">Запази първото измерване</button>
+          </form>
+        </details>
+        <p class="check-status" role="status"></p>
+        <div class="check-records"></div>
+        <button type="button" class="check-print" disabled>Отчет за печат</button>
+        <p class="note">Проверките се пазят в текущия браузър. За сравнение използвай същата точка, уред и настройка.</p>
+      </section>
       <details class="league-journal"><summary>Дневник на поддръжката</summary>
       <p>Записите се пазят за този стадион в текущия браузър.</p>
       <form class="league-form">
@@ -251,6 +364,7 @@ function updateLeaguePanel() {
       if(matched)marks[D.turf.indexOf(matched)]?.openPopup();
       $('map').scrollIntoView({block:'start'});
     };
+    mountFieldChecks(detail.querySelector('.field-checks'),team[4]+','+team[5]);
     const storage='surface-league-journal:'+team[4]+','+team[5];
     const form=detail.querySelector('form');
     form.elements.date.value=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Sofia'}).format(new Date());
@@ -289,7 +403,7 @@ function updateLeaguePanel() {
       map.setView([team[4],team[5]],17);
     }
   };
-  showVenue();
+  if(pilotPending){pilotPending=false;stadium.onchange()}else showVenue();
 }
 
 fetch('leagues.json').then(r=>r.json()).then(j=>{LGT=j;attachLeagues();updateLeaguePanel();if(view==='turf'){extra();render()}}).catch(()=>{});
