@@ -45,6 +45,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,li:focus-visible{o
 @media(max-width:860px){main{grid-template-columns:minmax(0,1fr);grid-template-rows:68vh auto}aside{border-left:0;border-top:1px solid var(--line);overflow:visible}ul{max-height:50vh}}
 .field-checks{margin-top:16px;border-top:1px solid var(--line);padding-top:4px}.field-checks summary{font-weight:650;cursor:pointer;margin:8px 0}.check-records article{border:1px solid var(--line);border-radius:8px;margin:10px 0;padding:8px}.check-records h4{margin:0}.check-records p{margin:6px 0;font-size:13px}.check-print{margin-top:8px}.check-print:disabled{opacity:.5;cursor:default}
 @media print{body{display:block;background:#fff}header,#map,#browse-panel,#indices,footer,.league-panel>div.league-form,.league-message,.league-goto,.league-journal,.field-checks>details,.check-records details,.check-print,.check-status{display:none!important}main{display:block;height:auto}#league-panel{display:block;overflow:visible;border:0;padding:0}.check-records article{break-inside:avoid}}
+.league-match{margin:12px 0;padding:10px;background:#edf5f0;border:1px solid #d5e0d9;border-radius:8px}.league-match h4{margin:0 0 8px}.league-match p{font-size:12px}.match-metrics{width:100%;border-collapse:collapse;font-size:12px;text-align:left}.match-metrics th,.match-metrics td{padding:5px;border-bottom:1px solid #cbd9d0}
+@media print{.league-match{display:none}}
 </style></head><body>
 <header><b>Ω Surface Map · Сателитна карта</b><a href="https://pointsurface.com/creamino/">Point Surface</a>
 <nav class="tabs" aria-label="Изглед на картата"><button class="tab" id="league-mode" type="button" aria-pressed="true">Стадиони по лиги</button><button class="tab" data-v="turf" aria-selected="true">Тревни терени</button><button class="tab" data-v="piste" aria-selected="false">Ски писти</button><button class="tab" data-v="water" aria-selected="false">Открити води</button><button class="tab" data-v="active" aria-selected="false">Активни места</button></nav><a class="method-link" href="#indices">Методика</a></header>
@@ -207,6 +209,61 @@ function syncWorkspace(){
 $('league-mode').onclick=()=>{leagueMode=true;lg='';setView('turf');$('league-title').focus()};
 for(const t of document.querySelectorAll('.tab[data-v]'))t.onclick=()=>{leagueMode=false;setView(t.dataset.v)};
 document.querySelector('.method-link').addEventListener('click',()=>showIndices());
+const matchFixtures=[[1,"2026-12-03T18:30","Левски","Лудогорец"],[1,"2026-12-04T12:30","Славия","Ботев Враца"],[1,"2026-12-05T15:00","ЦСКА 1948","Локомотив София"],[1,"2026-12-05T17:30","ЦСКА София","Септември"],[1,"2026-12-06T12:45","Арда","Дунав"],[1,"2026-12-06T15:15","Локомотив Пловдив","Левски"],[1,"2026-12-06T17:45","Спартак Варна","Ботев Пловдив"],[1,"2026-12-07T18:00","Лудогорец","Черно море"],[2,"2026-12-04T15:15","Берое","Черноморец"],[2,"2026-12-05T12:30","Вихрен","Хебър"],[2,"2026-12-05T14:00","Локомотив ГО","Лудогорец II"],[2,"2026-12-05T14:00","Янтра","Етър"],[2,"2026-12-05T14:00","Несебър","Монтана"],[2,"2026-12-05T14:00","Спортист","Добруджа"],[2,"2026-12-06T14:00","ЦСКА II","Пирин"],[2,"2026-12-06T14:00","Рилски спортист","Фратрия"],[2,"2026-12-06T14:00","Марек","Спартак Плевен"],[4,"2026-12-05T14:00","Аксаково","Устрем Д"],[4,"2026-12-05T14:00","Олимпик","Фратрия II"],[4,"2026-12-05T14:00","Светкавица 2014","Девня 2005"],[4,"2026-12-05T14:00","Рилци","Септември 98"],[4,"2026-12-05T14:00","Волов Шумен 2007","Бенковски"],[4,"2026-12-05T14:30","Черно море II","Септември (Драгоево)"],[4,"2026-12-06T14:00","Черноморец","Лудогорец III"],[4,"2026-12-06T14:00","Ботев (Нови пазар)","Доростол","Суворово"],[6,"2026-12-05T14:00","Нефтохимик 1962","Гигант","Българово"],[6,"2026-12-05T14:00","Ботев II","Атлетик"],[6,"2026-12-05T14:00","Локомотив 1926 II","Спартак 1947"]];
+function mountOpponent(panel, venue, venues, selectedKey, league) {
+  const sources={1:'parva-liga',2:'vtora-liga',3:'severozapadna-treta-liga',4:'severoiztochna-treta-liga',5:'yugozapadna-treta-liga',6:'yugoiztochna-treta-liga'};
+  panel.querySelector('a').href='https://bulgarian-football.com/'+sources[league]+'.html';
+  const date=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Sofia'}).format(new Date());
+  const fixtures=matchFixtures.filter(([id,time,home,away])=>id===league&&time.slice(0,10)>=date&&(venue.clubs.includes(home)||venue.clubs.includes(away)));
+  const matches=panel.querySelector('[name=match]');
+  const opponents=panel.querySelector('[name=opponent]');
+  const summary=panel.querySelector('.match-note');
+  const table=panel.querySelector('.match-metrics');
+  const lookup=(club)=>[...venues].filter(([,v])=>v.clubs.includes(club));
+  const stats=(team)=>team[0]>=3?D.turf.find(o=>o[1]===team[4]&&o[2]===team[5]):[...LGO].find(([,clubs])=>clubs.includes(team))?.[0];
+  const format=(time)=>time.slice(8,10)+'.'+time.slice(5,7)+'.'+time.slice(0,4)+' · '+time.slice(11);
+  fixtures.forEach(([,time,home,away],i)=>matches.add(new Option(home+' — '+away+' · '+format(time),String(i))));
+  for(const [key,v] of venues) {
+    if(key!==selectedKey)opponents.add(new Option(v.clubs.join(' / ')+' · '+(v.team[3]||v.team[2]),key));
+  }
+  function show(){
+    const match=matches.value===''?null:fixtures[Number(matches.value)];
+    const rival=match?(venue.clubs.includes(match[2])?match[3]:match[2]):null;
+    const shared=rival&&venue.clubs.includes(rival);
+    const other=venues.get(opponents.value)||(shared?venue:null);
+    const hosted=match?lookup(match[2]):[];
+    const matchVenue=match?(match[4]||(hosted.length===1?(hosted[0][1].team[3]||hosted[0][1].team[2]):'')):'';
+    summary.textContent=match
+      ? (matchVenue?'Терен на мача: '+matchVenue+'.':'Теренът на мача предстои да се потвърди.')+' Програма към 02.12.2026.'
+      : (fixtures.length?'Избери мач от програмата или стадион за сравнение.':'Няма предстоящ мач за този отбор в заредената програма. Можеш да избереш стадион.');
+    table.replaceChildren();
+    if(!other&&!rival)return;
+    const a=stats(venue.team),b=other?stats(other.team):null;
+    const head=table.createTHead().insertRow();
+    for(const text of ['Показател',venue.team[3]||venue.team[2],other?(other.team[3]||other.team[2]):rival]){
+      const cell=document.createElement('th');cell.scope='col';cell.textContent=text;head.append(cell);
+    }
+    const body=table.createTBody();
+    for(const [label,i] of [['NDVI',10],['NDMI',11],['Снимка',12]]){
+      const row=body.insertRow(),title=document.createElement('th');
+      title.scope='row';title.textContent=label;row.append(title);
+      row.insertCell().textContent=a?.[i]??'—';row.insertCell().textContent=b?.[i]??'—';
+    }
+    if(!b)summary.textContent+=' За терена на противника няма налични данни.';
+  }
+  function chooseMatch(){
+    const match=matches.value===''?null:fixtures[Number(matches.value)];
+    const rival=match?(venue.clubs.includes(match[2])?match[3]:match[2]):null;
+    const choices=rival?lookup(rival).filter(([key])=>key!==selectedKey):[];
+    opponents.value=choices.length===1?choices[0][0]:'';
+    show();
+  }
+  matches.onchange=chooseMatch;
+  opponents.onchange=()=>{matches.value='';show()};
+  if(fixtures.length)matches.value='0';
+  chooseMatch();
+}
+
 function mountFieldChecks(target, venueKey) {
   const key='surface-field-checks:'+venueKey;
   const form=target.querySelector('.check-new');
@@ -333,6 +390,15 @@ function updateLeaguePanel() {
     detail.innerHTML=`<h3>${esc(team[3]||team[1])} · ${esc(team[2])}</h3>
       <p>${matched ? 'NDVI '+esc(matched[10]??'–')+' · NDMI '+esc(matched[11]??'–')+' · снимка '+esc(matched[12]??'–') : located?'Липсва съвпадащ терен със сателитни данни.':'Позицията на домакинския терен предстои да се потвърди.'}</p>
       ${history?'<h4>Лятна сравнителна оценка по години</h4>'+histSVG(history):''}
+      <section class="league-match" aria-label="Сравнение с противника">
+        <h4>Мач и терен на противника</h4>
+        <div class="league-form">
+          <label>Мач <select name="match"><option value="">Избери мач</option></select></label>
+          <label>Стадион за сравнение <select name="opponent"><option value="">Избери стадион</option></select></label>
+        </div>
+        <p class="match-note" role="status"></p><table class="match-metrics"></table>
+        <p class="note"><a href="https://bulgarian-football.com/">Програма на лигата</a></p>
+      </section>
       <button type="button" class="league-goto" ${located?"":"hidden"}>Покажи на картата</button>
             <section class="field-checks" aria-label="Полеви проверки">
         <h4>Полеви проверки</h4>
@@ -367,6 +433,7 @@ function updateLeaguePanel() {
       if(matched)marks[D.turf.indexOf(matched)]?.openPopup();
       $('map').scrollIntoView({block:'start'});
     };
+    mountOpponent(detail.querySelector('.league-match'),venue,venues,stadium.value,Number(league.value));
     mountFieldChecks(detail.querySelector('.field-checks'),stadium.value);
     const storage='surface-league-journal:'+stadium.value;
     const form=detail.querySelector('form');
