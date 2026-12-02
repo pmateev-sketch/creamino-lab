@@ -38,20 +38,30 @@ li:hover{background:var(--bg)}li .t{flex:1}li small{display:block;color:var(--mu
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
 .pop h3{margin:0 0 3px;font-size:15px}.pop .st{color:var(--mute);font-size:12px}
 .tag{display:inline-block;font-size:12px;padding:1px 7px;border-radius:10px;background:var(--ref);color:#1a1300;margin:3px 0}
-.indices-link{display:inline-flex;align-items:center;padding:5px 9px;border:1px solid #bfe8a6;border-radius:6px;color:#bfe8a6;font-weight:700;white-space:nowrap}.index-guide{padding:10px 16px;background:#fff;border-top:1px solid var(--line);font-size:13px}.index-guide summary{width:fit-content;cursor:pointer;font-weight:700}.index-guide-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:8px 24px}.index-guide h2{font-size:14px}.index-guide code{white-space:normal;overflow-wrap:anywhere}
+.indices-link{display:inline-flex;align-items:center;padding:5px 9px;border:1px solid #bfe8a6;border-radius:6px;color:#bfe8a6;font-weight:700;white-space:nowrap}.league-panel{padding:16px;background:#fff;border-top:1px solid var(--line);color:#152b22}.league-form{display:flex;flex-wrap:wrap;gap:12px;align-items:end}.league-form label{display:grid;gap:4px;max-width:100%}.league-form select,.league-form input,.league-panel button{font:inherit;min-height:36px;border:1px solid #6f9c8b;border-radius:6px;padding:5px 8px;max-width:100%}.league-panel button{background:#102a23;color:#fff;cursor:pointer}.index-guide{padding:10px 16px;background:#fff;border-top:1px solid var(--line);font-size:13px}.index-guide summary{width:fit-content;cursor:pointer;font-weight:700}.index-guide-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:8px 24px}.index-guide h2{font-size:14px}.index-guide code{white-space:normal;overflow-wrap:anywhere}
 footer{font-size:12px;color:var(--mute);padding:8px 16px;background:#fff;border-top:1px solid var(--line)}
 button:focus-visible,input:focus-visible,select:focus-visible,li:focus-visible{outline:3px solid var(--ref);outline-offset:2px}
 @media(max-width:600px){header{padding:8px 10px;gap:6px}header b{font-size:15px}header>a[href*='pointsurface.com/creamino']{display:none}.tabs{flex-wrap:nowrap;overflow-x:auto;margin-left:0;width:100%;scrollbar-width:none}.tab{flex:none;min-height:38px;padding:0 12px;font-size:13px}}
 @media(max-width:860px){main{grid-template-columns:minmax(0,1fr);grid-template-rows:68vh auto}aside{border-left:0;border-top:1px solid var(--line);overflow:visible}ul{max-height:50vh}}
 </style></head><body>
 <header><b>Ω Surface Map · Сателитна карта</b><a href="https://pointsurface.com/creamino/">Point Surface</a>
-<a class="indices-link" href="#indices">Сателитни индекси</a><div class="tabs" role="tablist"><button class="tab" data-v="turf" aria-selected="true">Тревни терени</button><button class="tab" data-v="piste" aria-selected="false">Ски писти</button><button class="tab" data-v="water" aria-selected="false">Открити води</button><button class="tab" data-v="active" aria-selected="false">Активни места</button></div></header>
+<a class="indices-link" href="#league-panel">Стадиони по лиги</a><a class="indices-link" href="#indices">Сателитни индекси</a><div class="tabs" role="tablist"><button class="tab" data-v="turf" aria-selected="true">Тревни терени</button><button class="tab" data-v="piste" aria-selected="false">Ски писти</button><button class="tab" data-v="water" aria-selected="false">Открити води</button><button class="tab" data-v="active" aria-selected="false">Активни места</button></div></header>
 <main><div id="map"></div>
 <aside><div role="note" style="background:#e9f4f5;color:#0c2730;padding:9px;border:1px solid #b9dadd;border-radius:8px;margin-bottom:8px;font:600 12px/1.5 system-ui,sans-serif">Surface Map · Сателитните индекси не са измерване на влажност, твърдост или безопасност. Проверявайте датата и източника.</div><h1 id="h1"></h1><p class="sub" id="sub"></p>
 <div class="kpis" id="kpis"></div><div class="chips" id="chips"></div><div id="extra"></div>
 <input type="search" id="q" placeholder="Търси град или име…" aria-label="Търсене">
 <select id="sort" aria-label="Подреждане"></select>
 <ul id="list"></ul></aside></main>
+<section id="league-panel" class="league-panel" aria-labelledby="league-title">
+  <h2 id="league-title">Стадиони от Първа и Втора лига</h2>
+  <div class="league-form">
+    <label>Лига <select name="league"><option value="1">Първа лига</option><option value="2">Втора лига</option></select></label>
+    <label>Стадион <select name="stadium"><option value="">Зареждам…</option></select></label>
+  </div>
+  <p class="league-message" role="status"></p>
+  <div class="league-detail"></div>
+</section>
+
 <details class="index-guide" id="indices">
   <summary>Индексите, които използваме</summary>
   <div class="index-guide-grid">
@@ -186,9 +196,90 @@ $('list').addEventListener('keydown',e=>{if(e.key==='Enter'){const li=e.target.c
 $('q').addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();render()});
 $('sort').addEventListener('change',e=>{sortBy=e.target.value;render()});
 for(const t of document.querySelectorAll('.tab'))t.onclick=()=>setView(t.dataset.v);
-fetch('leagues.json').then(r=>r.json()).then(j=>{LGT=j;attachLeagues();if(view==='turf'){extra();render()}}).catch(()=>{});
-fetch('hist.json').then(r=>r.json()).then(h=>{H=h}).catch(()=>{});
-fetch('data.json').then(r=>r.json()).then(d=>{D=d;attachLeagues();const h=location.hash.slice(1);setView(V[h]?h:'turf')});
+function updateLeaguePanel() {
+  const panel=$('league-panel');
+  if(!D||!LGT||!panel)return;
+  const league=panel.querySelector('[name=league]');
+  const stadium=panel.querySelector('[name=stadium]');
+  const detail=panel.querySelector('.league-detail');
+  const message=panel.querySelector('.league-message');
+  const venues=new Map();
+  for(const team of LGT.teams.filter(t=>String(t[0])===league.value)){
+    const key=team[4]+','+team[5];
+    if(!venues.has(key))venues.set(key,{team,clubs:[]});
+    venues.get(key).clubs.push(team[1]);
+  }
+  const current=stadium.value;
+  stadium.replaceChildren(new Option('Избери стадион',''));
+  for(const [key,{team,clubs}] of [...venues].sort((a,b)=>a[1].team[3].localeCompare(b[1].team[3],'bg'))){
+    stadium.add(new Option(team[3]+' · '+team[2]+' · '+clubs.join(' / '),key));
+  }
+  if(venues.has(current))stadium.value=current;
+  message.textContent=venues.size+' стадиона · сезон '+LGT.season+' · списък към 20.11.2026';
+  function showVenue(){
+    const venue=venues.get(stadium.value);
+    detail.replaceChildren();
+    if(!venue)return;
+    const {team}=venue;
+    const matched=[...LGO].find(([,clubs])=>clubs.includes(team))?.[0];
+    const history=matched?H[matched[1]+','+matched[2]]:null;
+    detail.innerHTML=`<h3>${esc(team[3])} · ${esc(team[2])}</h3>
+      <p>${matched ? 'NDVI '+esc(matched[10]??'–')+' · NDMI '+esc(matched[11]??'–')+' · снимка '+esc(matched[12]??'–') : 'Липсва съвпадащ терен със сателитни данни.'}</p>
+      ${history?'<h4>Лятна сравнителна оценка по години</h4>'+histSVG(history):''}
+      <button type="button" class="league-goto">Покажи на картата</button>
+      <h4>Поддръжка на терена</h4>
+      <p>Записите се пазят за този стадион в текущия браузър.</p>
+      <form class="league-form">
+        <label>Дата <input type="date" name="date" required></label>
+        <label>Дейност <select name="activity"><option>Аерация</option><option>Опесъчаване</option><option>Подсяване</option><option>Полагане или смяна на чим</option><option>Поливане</option><option>Проверка на място</option></select></label>
+        <label>Статус <select name="state"><option>Планирана</option><option>Извършена</option></select></label>
+        <label>Бележка или измерване <input name="note" maxlength="240" placeholder="Напр. TDR 23 %"></label>
+        <button>Запази</button>
+      </form><p class="league-save" role="status"></p><ul class="league-entries"></ul>`;
+    detail.querySelector('.league-goto').onclick=()=>{
+      if(view!=='turf')setView('turf');
+      map.setView(matched?[matched[1],matched[2]]:[team[4],team[5]],17);
+      if(matched)marks[D.turf.indexOf(matched)]?.openPopup();
+      $('map').scrollIntoView({block:'start'});
+    };
+    const storage='surface-league-journal:'+team[4]+','+team[5];
+    const form=detail.querySelector('form');
+    form.elements.date.value=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Sofia'}).format(new Date());
+    const list=detail.querySelector('.league-entries');
+    const status=detail.querySelector('.league-save');
+    function read(){
+      const parsed=JSON.parse(localStorage.getItem(storage)||'[]');
+      return Array.isArray(parsed)?parsed:[];
+    }
+    function display(entries){
+      list.replaceChildren();
+      for(const row of [...entries].sort((a,b)=>String(b.date).localeCompare(String(a.date)))){
+        const li=document.createElement('li');
+        li.textContent=[row.date,row.activity,row.state,row.note].filter(Boolean).join(' · ');
+        list.append(li);
+      }
+    }
+    try{display(read())}catch{status.textContent='Дневникът е недостъпен в този браузър.'}
+    form.onsubmit=event=>{
+      event.preventDefault();
+      const entry=Object.fromEntries(new FormData(form));
+      try{
+        const entries=[...read(),entry];
+        localStorage.setItem(storage,JSON.stringify(entries));
+        display(entries);
+        form.elements.note.value='';
+        status.textContent='Дейността е запазена.';
+      }catch{status.textContent='Дейността не можа да се запази.'}
+    };
+  }
+  league.onchange=()=>{stadium.value='';updateLeaguePanel()};
+  stadium.onchange=showVenue;
+  showVenue();
+}
+
+fetch('leagues.json').then(r=>r.json()).then(j=>{LGT=j;attachLeagues();updateLeaguePanel();if(view==='turf'){extra();render()}}).catch(()=>{});
+fetch('hist.json').then(r=>r.json()).then(h=>{H=h;updateLeaguePanel()}).catch(()=>{});
+fetch('data.json').then(r=>r.json()).then(d=>{D=d;attachLeagues();updateLeaguePanel();const h=location.hash.slice(1);setView(V[h]?h:'turf')});
 }
 </script>
 <script>if(matchMedia("(display-mode: standalone)").matches||navigator.standalone){const h=document.querySelector("header");if(h){const b=document.createElement("a");b.href="../me/?app=1";b.textContent="← Surface Me";b.style.cssText="color:#bfe8a6;font-weight:700;margin-right:10px;text-decoration:none";h.prepend(b)}}</script>
