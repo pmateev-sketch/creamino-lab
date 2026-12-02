@@ -47,6 +47,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,li:focus-visible{o
 @media print{body{display:block;background:#fff}header,#map,#browse-panel,#indices,footer,.league-panel>div.league-form,.league-message,.league-goto,.league-journal,.field-checks>details,.check-records details,.check-print,.check-status{display:none!important}main{display:block;height:auto}#league-panel{display:block;overflow:visible;border:0;padding:0}.check-records article{break-inside:avoid}}
 .league-match{margin:12px 0;padding:10px;background:#edf5f0;border:1px solid #d5e0d9;border-radius:8px}.league-match h4{margin:0 0 8px}.league-match p{font-size:12px}.match-metrics{width:100%;border-collapse:collapse;font-size:12px;text-align:left}.match-metrics th,.match-metrics td{padding:5px;border-bottom:1px solid #cbd9d0}
 @media print{.league-match{display:none}}
+.match-passport,.match-weather{margin-top:10px;padding-top:8px;border-top:1px solid #cbd9d0}.league-match h5{margin:0;font-size:13px}.match-passport dl{margin:6px 0}.match-passport dl div{display:flex;justify-content:space-between;gap:8px}.match-passport dd{margin:0;text-align:right}.match-passport a,.match-weather a{font-size:12px}
 </style></head><body>
 <header><b>Ω Surface Map · Сателитна карта</b><a href="https://pointsurface.com/creamino/">Point Surface</a>
 <nav class="tabs" aria-label="Изглед на картата"><button class="tab" id="league-mode" type="button" aria-pressed="true">Стадиони по лиги</button><button class="tab" data-v="turf" aria-selected="true">Тревни терени</button><button class="tab" data-v="piste" aria-selected="false">Ски писти</button><button class="tab" data-v="water" aria-selected="false">Открити води</button><button class="tab" data-v="active" aria-selected="false">Активни места</button></nav><a class="method-link" href="#indices">Методика</a></header>
@@ -210,6 +211,51 @@ $('league-mode').onclick=()=>{leagueMode=true;lg='';setView('turf');$('league-ti
 for(const t of document.querySelectorAll('.tab[data-v]'))t.onclick=()=>{leagueMode=false;setView(t.dataset.v)};
 document.querySelector('.method-link').addEventListener('click',()=>showIndices());
 const matchFixtures=[[1,"2026-12-03T18:30","Левски","Лудогорец"],[1,"2026-12-04T12:30","Славия","Ботев Враца"],[1,"2026-12-05T15:00","ЦСКА 1948","Локомотив София"],[1,"2026-12-05T17:30","ЦСКА София","Септември"],[1,"2026-12-06T12:45","Арда","Дунав"],[1,"2026-12-06T15:15","Локомотив Пловдив","Левски"],[1,"2026-12-06T17:45","Спартак Варна","Ботев Пловдив"],[1,"2026-12-07T18:00","Лудогорец","Черно море"],[2,"2026-12-04T15:15","Берое","Черноморец"],[2,"2026-12-05T12:30","Вихрен","Хебър"],[2,"2026-12-05T14:00","Локомотив ГО","Лудогорец II"],[2,"2026-12-05T14:00","Янтра","Етър"],[2,"2026-12-05T14:00","Несебър","Монтана"],[2,"2026-12-05T14:00","Спортист","Добруджа"],[2,"2026-12-06T14:00","ЦСКА II","Пирин"],[2,"2026-12-06T14:00","Рилски спортист","Фратрия"],[2,"2026-12-06T14:00","Марек","Спартак Плевен"],[4,"2026-12-05T14:00","Аксаково","Устрем Д"],[4,"2026-12-05T14:00","Олимпик","Фратрия II"],[4,"2026-12-05T14:00","Светкавица 2014","Девня 2005"],[4,"2026-12-05T14:00","Рилци","Септември 98"],[4,"2026-12-05T14:00","Волов Шумен 2007","Бенковски"],[4,"2026-12-05T14:30","Черно море II","Септември (Драгоево)"],[4,"2026-12-06T14:00","Черноморец","Лудогорец III"],[4,"2026-12-06T14:00","Ботев (Нови пазар)","Доростол","Суворово"],[6,"2026-12-05T14:00","Нефтохимик 1962","Гигант","Българово"],[6,"2026-12-05T14:00","Ботев II","Атлетик"],[6,"2026-12-05T14:00","Локомотив 1926 II","Спартак 1947"]];
+const pitchPassports={
+  '42.51244,27.47038':{surface:'Естествена трева',source:'https://www.burgascouncil.org/sites/default/files/2026-07/18662-sajt.pdf#page=3'},
+  '42.68419,23.33975':{surface:'Хибридна трева',source:'https://www.buildingoftheyear.bg/bg/uchastnici/sport2026/stadion-bylgarska-armija'},
+  '42.43283,25.61523':{source:'https://www.starazagora.bg/bg/obshtinski-sportni-bazi/sporten-kompleks-beroe/'}
+};
+function renderMatchPassport(panel, team, observation){
+  const key=team[4]+','+team[5];
+  const info=pitchPassports[key];
+  const surface=info?.surface||(observation?.[8]==='X'||/изкуствен терен/.test(team[3])?'Изкуствена настилка':'Предстои потвърждение');
+  const box=panel.querySelector('.match-passport');
+  box.innerHTML=`<h5>Паспорт · ${esc(team[3]||team[2])}</h5>
+    <dl><div><dt>Настилка</dt><dd>${esc(surface)}</dd></div><div><dt>Размери</dt><dd>${esc(info?.size||'Предстои потвърждение')}</dd></div></dl>`;
+  if(info?.source){
+    const link=document.createElement('a');
+    link.href=info.source;link.textContent='Източник за стадиона';box.append(link);
+  }
+  box.hidden=false;
+}
+const weatherCache=new Map();
+async function loadMatchWeather(team){
+  const key=team[4]+','+team[5];
+  const cached=weatherCache.get(key);
+  if(cached&&Date.now()-cached.time<15*60000)return cached.promise;
+  const query=new URLSearchParams({latitude:team[4],longitude:team[5],hourly:'temperature_2m,precipitation,wind_speed_10m',timezone:'Europe/Sofia',past_days:'4',forecast_days:'7'});
+  const promise=fetch('https://api.open-meteo.com/v1/forecast?'+query,{signal:AbortSignal.timeout(10000)}).then(async response=>{
+    if(!response.ok)throw Error('Weather unavailable');
+    return (await response.json()).hourly;
+  }).catch(error=>{weatherCache.delete(key);throw error});
+  weatherCache.set(key,{time:Date.now(),promise});
+  return promise;
+}
+function summarizeMatchWeather(hourly, kickoff, nowHour){
+  const times=hourly.time;
+  const kickoffHour=kickoff.slice(0,13)+':00';
+  const position=times.indexOf(kickoffHour);
+  const recent=times.indexOf(nowHour);
+  const past=recent>=72?hourly.precipitation.slice(recent-71,recent+1):[];
+  // Hourly precipitation represents the hour ending at the timestamp.
+  const rainfall=past.length===72&&past.every(Number.isFinite)?past.reduce((a,b)=>a+b,0):null;
+  const around=position>=0?hourly.precipitation.slice(Math.max(0,position-1),position+3):[];
+  const valid=position>=0&&Number.isFinite(hourly.temperature_2m[position])&&Number.isFinite(hourly.wind_speed_10m[position]);
+  return {rainfall,forecast:valid?{temperature:hourly.temperature_2m[position],wind:hourly.wind_speed_10m[position],
+    precipitation:around.length===4&&around.every(Number.isFinite)?around.reduce((a,b)=>a+b,0):null}:null};
+}
+
 function mountOpponent(panel, venue, venues, selectedKey, league) {
   const sources={1:'parva-liga',2:'vtora-liga',3:'severozapadna-treta-liga',4:'severoiztochna-treta-liga',5:'yugozapadna-treta-liga',6:'yugoiztochna-treta-liga'};
   panel.querySelector('a').href='https://bulgarian-football.com/'+sources[league]+'.html';
@@ -219,6 +265,27 @@ function mountOpponent(panel, venue, venues, selectedKey, league) {
   const opponents=panel.querySelector('[name=opponent]');
   const summary=panel.querySelector('.match-note');
   const table=panel.querySelector('.match-metrics');
+  const weather=panel.querySelector('.match-weather');
+  let weatherSequence=0;
+  async function showWeather(team,kickoff){
+    const sequence=++weatherSequence;
+    weather.hidden=!team||!kickoff||team[4]===null;
+    if(weather.hidden)return;
+    const message=weather.querySelector('[role=status]');
+    message.textContent='Зареждам условията…';
+    try {
+      const hourly=await loadMatchWeather(team);
+      if(sequence!==weatherSequence)return;
+      const parts=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Sofia',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',hourCycle:'h23'}).formatToParts(new Date());
+      const fields=Object.fromEntries(parts.map(x=>[x.type,x.value]));
+      const localHour=fields.year+'-'+fields.month+'-'+fields.day+'T'+fields.hour+':00';
+      const {rainfall,forecast}=summarizeMatchWeather(hourly,kickoff,localHour);
+      const numbers=new Intl.NumberFormat('bg',{maximumFractionDigits:1});
+      const past=rainfall===null?'Няма пълни данни за последните 72 часа.':'Последни 72 часа · '+numbers.format(rainfall)+' мм валеж.';
+      const next=forecast?'Около началния час · '+numbers.format(forecast.temperature)+' °C · вятър '+numbers.format(forecast.wind)+' км/ч'+(forecast.precipitation===null?'':' · '+numbers.format(forecast.precipitation)+' мм валеж за 4 часа')+'.':'Няма почасова прогноза за началния час.';
+      message.textContent=past+' '+next;
+    } catch { if(sequence===weatherSequence)message.textContent='Метеорологичният модел временно е недостъпен.'; }
+  }
   const lookup=(club)=>[...venues].filter(([,v])=>v.clubs.includes(club));
   const stats=(team)=>team[0]>=3?D.turf.find(o=>o[1]===team[4]&&o[2]===team[5]):[...LGO].find(([,clubs])=>clubs.includes(team))?.[0];
   const format=(time)=>time.slice(8,10)+'.'+time.slice(5,7)+'.'+time.slice(0,4)+' · '+time.slice(11);
@@ -234,8 +301,14 @@ function mountOpponent(panel, venue, venues, selectedKey, league) {
     const hosted=match?lookup(match[2]):[];
     const matchVenue=match?(match[4]||(hosted.length===1?(hosted[0][1].team[3]||hosted[0][1].team[2]):'')):'';
     summary.textContent=match
-      ? (matchVenue?'Терен на мача: '+matchVenue+'.':'Теренът на мача предстои да се потвърди.')+' Програма към 02.12.2026.'
+      ? (matchVenue?(match[4]?'Терен по програмата: ':'Терен по каталога на домакина: ')+matchVenue+'.':'Теренът на мача предстои да се потвърди.')+' Програма към 02.12.2026.'
       : (fixtures.length?'Избери мач от програмата или стадион за сравнение.':'Няма предстоящ мач за този отбор в заредената програма. Можеш да избереш стадион.');
+    const alternate=match?.[4]==='Българово'?[6,'','Българово','Терен Българово',42.61863,27.31274]:null;
+    const home=match?(match[4]?alternate:hosted.length===1&&hosted[0][1].team[3]?hosted[0][1].team:null):null;
+    const passportTeam=home||(match?null:other?.team||venue.team);
+    panel.querySelector('.match-passport').hidden=!passportTeam;
+    if(passportTeam)renderMatchPassport(panel,passportTeam,stats(passportTeam));
+    showWeather(home,match?.[1]);
     table.replaceChildren();
     if(!other&&!rival)return;
     const a=stats(venue.team),b=other?stats(other.team):null;
@@ -397,6 +470,8 @@ function updateLeaguePanel() {
           <label>Стадион за сравнение <select name="opponent"><option value="">Избери стадион</option></select></label>
         </div>
         <p class="match-note" role="status"></p><table class="match-metrics"></table>
+        <section class="match-passport" hidden></section>
+        <section class="match-weather" hidden><h5>Условия на терена на мача</h5><p role="status"></p><a href="https://open-meteo.com/">Open-Meteo · метеорологичен модел</a></section>
         <p class="note"><a href="https://bulgarian-football.com/">Програма на лигата</a></p>
       </section>
       <button type="button" class="league-goto" ${located?"":"hidden"}>Покажи на картата</button>
