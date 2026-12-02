@@ -48,6 +48,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,li:focus-visible{o
 .league-match{margin:12px 0;padding:10px;background:#edf5f0;border:1px solid #d5e0d9;border-radius:8px}.league-match h4{margin:0 0 8px}.league-match p{font-size:12px}.match-metrics{width:100%;border-collapse:collapse;font-size:12px;text-align:left}.match-metrics th,.match-metrics td{padding:5px;border-bottom:1px solid #cbd9d0}
 @media print{.league-match{display:none}}
 .match-passport,.match-weather{margin-top:10px;padding-top:8px;border-top:1px solid #cbd9d0}.league-match h5{margin:0;font-size:13px}.match-passport dl{margin:6px 0}.match-passport dl div{display:flex;justify-content:space-between;gap:8px}.match-passport dd{margin:0;text-align:right}.match-passport a,.match-weather a{font-size:12px}
+.league-works{margin:12px 0;padding:10px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.league-works summary{cursor:pointer;font-weight:700}.works-list{padding-left:0;margin:6px 0}.works-list li{display:block;cursor:default;padding:8px 0;font-size:13px}.works-list p,.works-empty{margin:4px 0;font-size:13px}.league-works a{overflow-wrap:anywhere}
 </style></head><body>
 <header><b>Ω Surface Map · Сателитна карта</b><a href="https://pointsurface.com/creamino/">Point Surface</a>
 <nav class="tabs" aria-label="Изглед на картата"><button class="tab" id="league-mode" type="button" aria-pressed="true">Стадиони по лиги</button><button class="tab" data-v="turf" aria-selected="true">Тревни терени</button><button class="tab" data-v="piste" aria-selected="false">Ски писти</button><button class="tab" data-v="water" aria-selected="false">Открити води</button><button class="tab" data-v="active" aria-selected="false">Активни места</button></nav><a class="method-link" href="#indices">Методика</a></header>
@@ -211,6 +212,27 @@ $('league-mode').onclick=()=>{leagueMode=true;lg='';setView('turf');$('league-ti
 for(const t of document.querySelectorAll('.tab[data-v]'))t.onclick=()=>{leagueMode=false;setView(t.dataset.v)};
 document.querySelector('.method-link').addEventListener('click',()=>showIndices());
 const matchFixtures=[[1,"2026-12-03T18:30","Левски","Лудогорец"],[1,"2026-12-04T12:30","Славия","Ботев Враца"],[1,"2026-12-05T15:00","ЦСКА 1948","Локомотив София"],[1,"2026-12-05T17:30","ЦСКА София","Септември"],[1,"2026-12-06T12:45","Арда","Дунав"],[1,"2026-12-06T15:15","Локомотив Пловдив","Левски"],[1,"2026-12-06T17:45","Спартак Варна","Ботев Пловдив"],[1,"2026-12-07T18:00","Лудогорец","Черно море"],[2,"2026-12-04T15:15","Берое","Черноморец"],[2,"2026-12-05T12:30","Вихрен","Хебър"],[2,"2026-12-05T14:00","Локомотив ГО","Лудогорец II"],[2,"2026-12-05T14:00","Янтра","Етър"],[2,"2026-12-05T14:00","Несебър","Монтана"],[2,"2026-12-05T14:00","Спортист","Добруджа"],[2,"2026-12-06T14:00","ЦСКА II","Пирин"],[2,"2026-12-06T14:00","Рилски спортист","Фратрия"],[2,"2026-12-06T14:00","Марек","Спартак Плевен"],[4,"2026-12-05T14:00","Аксаково","Устрем Д"],[4,"2026-12-05T14:00","Олимпик","Фратрия II"],[4,"2026-12-05T14:00","Светкавица 2014","Девня 2005"],[4,"2026-12-05T14:00","Рилци","Септември 98"],[4,"2026-12-05T14:00","Волов Шумен 2007","Бенковски"],[4,"2026-12-05T14:30","Черно море II","Септември (Драгоево)"],[4,"2026-12-06T14:00","Черноморец","Лудогорец III"],[4,"2026-12-06T14:00","Ботев (Нови пазар)","Доростол","Суворово"],[6,"2026-12-05T14:00","Нефтохимик 1962","Гигант","Българово"],[6,"2026-12-05T14:00","Ботев II","Атлетик"],[6,"2026-12-05T14:00","Локомотив 1926 II","Спартак 1947"]];
+const stadiumWorks={"42.51244,27.47038":[["Юли 2026","Строителни работи в ход","Нов естествен тревен терен с дренаж на „Лазур“. Клубът съобщава, че изграждането продължава.","https://www.burgascouncil.org/sites/default/files/2026-07/18662-sajt.pdf#page=3","Докладна и писмо на клуба"]],"42.43283,25.61523":[["30.10.2025","Започнато","Възстановяване на тревата на тренировъчното игрище в комплекса „Берое“. Обявен срок до 13.11.2025 и стойност 78 225 лв. без ДДС.","https://www.starazagora.bg/bg/novini/obshtina-stara-zagora-obnovyava-teren-ot-10-dka-na-stadion-beroe/","Община Стара Загора"],["22.08.2025","Официално открито","Обновена лекоатлетическа писта на тренировъчния стадион „Берое“.","https://www.starazagora.bg/bg/novini/kmetat-zhivko-todorov-obnovenata-lekoatleticheska-pista-e-za-nashata-gordost-detsata-shampioni-na-stara-zagora/","Община Стара Загора"],["30.05.2024","Договор","Основен ремонт на лекоатлетическата писта на тренировъчния стадион. Община Стара Загора · Арете Строй ЕООД · УНП 00774-2024-0016.","https://sigma.midt.bg/contracts?bidder=200360121","Справка в СИГМА"]],"42.61863,27.31274":[["03.09.2026","Домакинство на друг терен","Клубът играе в Българово заради продължаващ ремонт на „Арена Созопол“.","https://www.burgas.bg/bg/novini/otlozhiha-macha-mezhdu-neftohimik-i-lokomotiv-ii-pd/","Община Бургас"],["18.06.2026","Обявено приключване","„Арена Созопол“ · Общината обявява приключване на ремонтните дейности по проекта. Записът е за „Арена Созопол“, докато клубът ползва терена в Българово.","https://sozopol.bg/bg/news?page=13","Община Созопол"]]};
+function renderStadiumWorks(container,key){
+  const events=stadiumWorks[key]||[];
+  const title=container.querySelector('summary');
+  title.textContent='Ремонти и договори'+(events.length?' · '+events.length:'');
+  const list=container.querySelector('.works-list');
+  const empty=container.querySelector('.works-empty');
+  empty.hidden=events.length>0;
+  list.hidden=events.length===0;
+  list.replaceChildren();
+  for(const [date,status,description,url,label] of events){
+    const row=document.createElement('li');
+    const heading=document.createElement('strong');
+    heading.textContent=date+' · '+status;
+    const body=document.createElement('p');
+    body.textContent=description;
+    const link=document.createElement('a');
+    link.href=url;link.textContent=label;
+    row.append(heading,body,link);list.append(row);
+  }
+}
 const pitchPassports={
   '42.51244,27.47038':{surface:'Естествена трева',source:'https://www.burgascouncil.org/sites/default/files/2026-07/18662-sajt.pdf#page=3'},
   '42.68419,23.33975':{surface:'Хибридна трева',source:'https://www.buildingoftheyear.bg/bg/uchastnici/sport2026/stadion-bylgarska-armija'},
@@ -474,6 +496,10 @@ function updateLeaguePanel() {
         <section class="match-weather" hidden><h5>Условия на терена на мача</h5><p role="status"></p><a href="https://open-meteo.com/">Open-Meteo · метеорологичен модел</a></section>
         <p class="note"><a href="https://bulgarian-football.com/">Програма на лигата</a></p>
       </section>
+      <details class="league-works"><summary>Ремонти и договори</summary>
+        <p class="works-empty">Засега няма добавени публични записи за този стадион.</p>
+        <ol class="works-list"></ol>
+      </details>
       <button type="button" class="league-goto" ${located?"":"hidden"}>Покажи на картата</button>
             <section class="field-checks" aria-label="Полеви проверки">
         <h4>Полеви проверки</h4>
@@ -509,6 +535,7 @@ function updateLeaguePanel() {
       $('map').scrollIntoView({block:'start'});
     };
     mountOpponent(detail.querySelector('.league-match'),venue,venues,stadium.value,Number(league.value));
+    renderStadiumWorks(detail.querySelector('.league-works'),stadium.value);
     mountFieldChecks(detail.querySelector('.field-checks'),stadium.value);
     const storage='surface-league-journal:'+stadium.value;
     const form=detail.querySelector('form');
