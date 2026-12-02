@@ -38,6 +38,7 @@ li:hover{background:var(--bg)}li .t{flex:1}li small{display:block;color:var(--mu
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
 .pop h3{margin:0 0 3px;font-size:15px}.pop .st{color:var(--mute);font-size:12px}
 .tag{display:inline-block;font-size:12px;padding:1px 7px;border-radius:10px;background:var(--ref);color:#1a1300;margin:3px 0}
+.index-guide{padding:10px 16px;background:#fff;border-top:1px solid var(--line);font-size:13px}.index-guide summary{width:fit-content;cursor:pointer;font-weight:700}.index-guide-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:8px 24px}.index-guide h2{font-size:14px}.index-guide code{white-space:normal;overflow-wrap:anywhere}
 footer{font-size:12px;color:var(--mute);padding:8px 16px;background:#fff;border-top:1px solid var(--line)}
 button:focus-visible,input:focus-visible,select:focus-visible,li:focus-visible{outline:3px solid var(--ref);outline-offset:2px}
 @media(max-width:600px){header{padding:8px 10px;gap:6px}header b{font-size:15px}header>a[href*='pointsurface.com/creamino']{display:none}.tabs{flex-wrap:nowrap;overflow-x:auto;margin-left:0;width:100%;scrollbar-width:none}.tab{flex:none;min-height:38px;padding:0 12px;font-size:13px}}
@@ -51,6 +52,34 @@ button:focus-visible,input:focus-visible,select:focus-visible,li:focus-visible{o
 <input type="search" id="q" placeholder="Търси град или име…" aria-label="Търсене">
 <select id="sort" aria-label="Подреждане"></select>
 <ul id="list"></ul></aside></main>
+<details class="index-guide" id="indices">
+  <summary>Индексите, които използваме</summary>
+  <div class="index-guide-grid">
+    <section>
+      <h2>NDVI – жизненост на тревата</h2>
+      <p><code>(NIR − червено) / (NIR + червено)</code></p>
+      <p>Стойностите са от −1 до +1. Водата често има отрицателни стойности, голата почва обикновено има ниски положителни, а гъстата активна трева има високи. Стойностите при изкуствените настилки зависят от материала.</p>
+      <p>Сравнявай терени в един и същ сезон или един терен в същия сезон през различни години. Оценката A–D показва мястото на терена спрямо останалите оценени тревни терени в България за същия период.</p>
+    </section>
+    <section>
+      <h2>NDMI – влага в растителността</h2>
+      <p><code>(NIR − SWIR) / (NIR + SWIR)</code></p>
+      <p>Индексът отразява водното съдържание на растителността. Спад при стабилен NDVI може да е ранен сигнал за воден стрес. <a href="https://pointsurface.com/ndmi/">Контрол на влажността</a></p>
+    </section>
+    <section>
+      <h2>SAVI и EVI – допълнителна проверка на тревата</h2>
+      <p>SAVI намалява влиянието на голата почва при новозасята, рядка или протрита трева. EVI намалява влиянието на почвения фон и част от атмосферните ефекти и е чувствителен при гъсто покритие.</p>
+      <p><code>SAVI = 1,5 × (NIR − червено) / (NIR + червено + 0,5)</code></p>
+      <p><code>EVI = 2,5 × (NIR − червено) / (NIR + 6 × червено − 7,5 × синьо + 1)</code></p>
+    </section>
+    <section>
+      <h2>NDSI и NDCI – сняг и води</h2>
+      <p><strong>NDSI</strong> използва зеления и SWIR канала за оценка на снежното покритие по ски пистите.</p>
+      <p><strong>NDCI</strong> използва червения канал и червения ръб за ориентировъчна оценка на хлорофила в езера и язовири.</p>
+    </section>
+  </div>
+  <p>NIR означава близък инфрачервен диапазон, а SWIR означава късовълнов инфрачервен диапазон. <a href="https://pointsurface.com/sat-2/">Методика на Point Surface</a></p>
+</details>
 <footer id="foot">Оценката A–D е сравнителен сателитен индекс на растителността (NDVI, Copernicus Sentinel-2) спрямо останалите тревни терени в България за същия период. Не е оценка по FIFA, не мери твърдост и не замества измерване на място; през зимата тревата е в покой. Ски писти: приблизителен дял със сняг по последната достъпна безоблачна снимка, не са проверени работата и безопасността на пистите. Контури: © сътрудници на OpenStreetMap (ODbL) през Overture Maps. Активни места: паркове и площадки от OpenStreetMap, достъпът не е проверен. Открити води: водно огледало и хлорофилен индекс (NDCI), не е анализ на водата. Сателитна основа: Esri World Imagery. Лиги: Wikipedia (сезон 2026/27). Времето: <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0). <a href="privacy.html">Лични данни</a></footer>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
