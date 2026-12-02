@@ -38,29 +38,29 @@ li:hover{background:var(--bg)}li .t{flex:1}li small{display:block;color:var(--mu
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
 .pop h3{margin:0 0 3px;font-size:15px}.pop .st{color:var(--mute);font-size:12px}
 .tag{display:inline-block;font-size:12px;padding:1px 7px;border-radius:10px;background:var(--ref);color:#1a1300;margin:3px 0}
-.indices-link{display:inline-flex;align-items:center;padding:5px 9px;border:1px solid #bfe8a6;border-radius:6px;color:#bfe8a6;font-weight:700;white-space:nowrap}.league-panel{padding:16px;background:#fff;border-top:1px solid var(--line);color:#152b22}.league-form{display:flex;flex-wrap:wrap;gap:12px;align-items:end}.league-form label{display:grid;gap:4px;max-width:100%}.league-form select,.league-form input,.league-panel button{font:inherit;min-height:36px;border:1px solid #6f9c8b;border-radius:6px;padding:5px 8px;max-width:100%}.league-panel button{background:#102a23;color:#fff;cursor:pointer}.index-guide{padding:10px 16px;background:#fff;border-top:1px solid var(--line);font-size:13px}.index-guide summary{width:fit-content;cursor:pointer;font-weight:700}.index-guide-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:8px 24px}.index-guide h2{font-size:14px}.index-guide code{white-space:normal;overflow-wrap:anywhere}
+.indices-link{display:inline-flex;align-items:center;padding:5px 9px;border:1px solid #bfe8a6;border-radius:6px;color:#bfe8a6;font-weight:700;white-space:nowrap}.league-panel{padding:16px;background:#fff;border-top:1px solid var(--line);color:#152b22}.league-form{display:flex;flex-wrap:wrap;gap:12px;align-items:end}.league-form label{display:grid;gap:4px;max-width:100%}.league-form select,.league-form input,.league-panel button{font:inherit;min-height:36px;border:1px solid #6f9c8b;border-radius:6px;padding:5px 8px;max-width:100%}.league-panel button{background:#102a23;color:#fff;cursor:pointer}.method-link{font-size:13px;font-weight:650}main>[hidden]{display:none}#league-mode[aria-pressed=true]{background:#e6f1ea;color:#0b1a14}.league-panel{overflow:auto;gap:12px;border-top:0}.league-panel>p,.league-detail>p{margin:0;color:var(--mute);font-size:13px}.league-panel .league-form{display:grid;grid-template-columns:1fr;gap:8px}.league-detail h3{margin:8px 0;font-size:19px}.league-detail h4{margin:14px 0 6px}.league-detail .league-goto{margin-top:10px}.league-journal{margin-top:16px;border-top:1px solid var(--line);padding-top:10px}.league-journal summary{cursor:pointer;font-weight:700;margin-bottom:10px}.league-journal p{font-size:13px;color:var(--mute)}.league-journal li{cursor:default}@media(min-width:861px){main{height:max(560px,calc(100dvh - 72px))}}@media(max-width:860px){main{grid-template-rows:minmax(320px,47vh) auto}.league-panel{overflow:visible}}.index-guide{padding:10px 16px;background:#fff;border-top:1px solid var(--line);font-size:13px}.index-guide summary{width:fit-content;cursor:pointer;font-weight:700}.index-guide-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:8px 24px}.index-guide h2{font-size:14px}.index-guide code{white-space:normal;overflow-wrap:anywhere}
 footer{font-size:12px;color:var(--mute);padding:8px 16px;background:#fff;border-top:1px solid var(--line)}
 button:focus-visible,input:focus-visible,select:focus-visible,li:focus-visible{outline:3px solid var(--ref);outline-offset:2px}
 @media(max-width:600px){header{padding:8px 10px;gap:6px}header b{font-size:15px}header>a[href*='pointsurface.com/creamino']{display:none}.tabs{flex-wrap:nowrap;overflow-x:auto;margin-left:0;width:100%;scrollbar-width:none}.tab{flex:none;min-height:38px;padding:0 12px;font-size:13px}}
 @media(max-width:860px){main{grid-template-columns:minmax(0,1fr);grid-template-rows:68vh auto}aside{border-left:0;border-top:1px solid var(--line);overflow:visible}ul{max-height:50vh}}
 </style></head><body>
 <header><b>Ω Surface Map · Сателитна карта</b><a href="https://pointsurface.com/creamino/">Point Surface</a>
-<a class="indices-link" href="#league-panel">Стадиони по лиги</a><a class="indices-link" href="#indices">Сателитни индекси</a><div class="tabs" role="tablist"><button class="tab" data-v="turf" aria-selected="true">Тревни терени</button><button class="tab" data-v="piste" aria-selected="false">Ски писти</button><button class="tab" data-v="water" aria-selected="false">Открити води</button><button class="tab" data-v="active" aria-selected="false">Активни места</button></div></header>
+<nav class="tabs" aria-label="Изглед на картата"><button class="tab" id="league-mode" type="button" aria-pressed="true">Стадиони по лиги</button><button class="tab" data-v="turf" aria-selected="true">Тревни терени</button><button class="tab" data-v="piste" aria-selected="false">Ски писти</button><button class="tab" data-v="water" aria-selected="false">Открити води</button><button class="tab" data-v="active" aria-selected="false">Активни места</button></nav><a class="method-link" href="#indices">Методика</a></header>
 <main><div id="map"></div>
-<aside><div role="note" style="background:#e9f4f5;color:#0c2730;padding:9px;border:1px solid #b9dadd;border-radius:8px;margin-bottom:8px;font:600 12px/1.5 system-ui,sans-serif">Surface Map · Сателитните индекси не са измерване на влажност, твърдост или безопасност. Проверявайте датата и източника.</div><h1 id="h1"></h1><p class="sub" id="sub"></p>
+<aside id="browse-panel" hidden><div role="note" style="background:#e9f4f5;color:#0c2730;padding:9px;border:1px solid #b9dadd;border-radius:8px;margin-bottom:8px;font:600 12px/1.5 system-ui,sans-serif">Surface Map · Сателитните индекси не са измерване на влажност, твърдост или безопасност. Проверявайте датата и източника.</div><h1 id="h1"></h1><p class="sub" id="sub"></p>
 <div class="kpis" id="kpis"></div><div class="chips" id="chips"></div><div id="extra"></div>
 <input type="search" id="q" placeholder="Търси град или име…" aria-label="Търсене">
 <select id="sort" aria-label="Подреждане"></select>
-<ul id="list"></ul></aside></main>
-<section id="league-panel" class="league-panel" aria-labelledby="league-title">
-  <h2 id="league-title">Стадиони от Първа и Втора лига</h2>
+<ul id="list"></ul></aside>
+<aside id="league-panel" class="league-panel" aria-labelledby="league-title">
+  <h1 id="league-title" tabindex="-1">Стадиони по лиги</h1>
   <div class="league-form">
     <label>Лига <select name="league"><option value="1">Първа лига</option><option value="2">Втора лига</option></select></label>
     <label>Стадион <select name="stadium"><option value="">Зареждам…</option></select></label>
   </div>
   <p class="league-message" role="status"></p>
   <div class="league-detail"></div>
-</section>
+</aside></main>
 
 <details class="index-guide" id="indices">
   <summary>Индексите, които използваме</summary>
@@ -95,6 +95,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,li:focus-visible{o
 <script>
 {
 const TN={F:'Футболен терен',S:'Стадион',G:'Голф игрище'};
+let leagueMode=!["turf","piste","water","active"].includes(location.hash.slice(1));
 let H={},LGT=null,LGO=new Map(),lg='',RS=null,WX=null;
 const LGN={1:'Първа лига',2:'Втора лига'};
 function attachLeagues(){if(!LGT||!D)return;LGO=new Map();for(const t of LGT.teams){let b=null,bd=1e9;for(const o of D.turf){const d=(o[1]-t[4])**2+((o[2]-t[5])*.74)**2;if(d<bd){bd=d;b=o}}if(Math.sqrt(bd)*111000<250){if(!LGO.has(b))LGO.set(b,[]);LGO.get(b).push(t)}}}
@@ -176,7 +177,7 @@ const V={
   pop:o=>`<h3>${esc(o[2]||WT[o[3]]||'Водоем')}</h3><div class="st">${WT[o[3]]||'Водоем'} · ${esc(o[5])} · ${o[4].toLocaleString('bg')} ha</div><div style="margin-top:5px"><span class="badge" style="background:${acol(o[8])}">Водорасли: ${alg(o[8])[0]}</span>${o[8]!=null?' <span class="st">NDCI '+o[8]+'</span>':''}</div><div class="st" style="margin-top:4px">Водно огледало: ${o[6]!=null?Math.round(o[6])+'% от контура':'–'}${o[7]>0?' · лед '+Math.round(o[7])+'%':''} · снимка ${esc(o[9])||'–'}</div><div class="st" style="margin-top:4px;font-size:11px">${alg(o[8])[1]} Сателитен индикатор, не е анализ на водата. Къпане – само на обозначени места; качеството на водата се следи от РЗИ.</div>`}
 };
 const A=()=>V[view];
-function setView(v){if(v==='active'&&!ACT){fetch('active.json').then(r=>r.json()).then(j=>{ACT=[...j.parks,...j.courts.map(c=>[c[0],c[1],c[3],'court',c[2],c[4]])];setView('active')});return}view=v;if(window.CREAMINO_HEAT)CREAMINO_HEAT(v==='active');for(const t of document.querySelectorAll('.tab'))t.setAttribute('aria-selected',t.dataset.v===v);
+function setView(v){syncWorkspace();if(v==='active'&&!ACT){fetch('active.json').then(r=>r.json()).then(j=>{ACT=[...j.parks,...j.courts.map(c=>[c[0],c[1],c[3],'court',c[2],c[4]])];setView('active')});return}view=v;if(window.CREAMINO_HEAT)CREAMINO_HEAT(v==='active');for(const t of document.querySelectorAll('.tab[data-v]'))t.setAttribute('aria-selected',!leagueMode&&t.dataset.v===v);
  on={F:1,S:1,G:1,down:1,nord:1,big:1,small:1,park:1,court:1,dog:1};refOnly=false;sortBy=A().sorts[0][0];
  $('sort').innerHTML=A().sorts.map(([k,l])=>`<option value="${k}">${l}</option>`).join('');
  $('chips').innerHTML=A().chips.map(([k,l])=>`<button class="chip" data-c="${k}" aria-pressed="${k!=='R'}">${l}</button>`).join('');
@@ -195,7 +196,15 @@ $('list').addEventListener('click',e=>{const li=e.target.closest('li[data-i]');i
 $('list').addEventListener('keydown',e=>{if(e.key==='Enter'){const li=e.target.closest('li[data-i]');if(li)go(+li.dataset.i)}});
 $('q').addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();render()});
 $('sort').addEventListener('change',e=>{sortBy=e.target.value;render()});
-for(const t of document.querySelectorAll('.tab'))t.onclick=()=>setView(t.dataset.v);
+function syncWorkspace(){
+  $('browse-panel').hidden=leagueMode;
+  $('league-panel').hidden=!leagueMode;
+  $('league-mode').setAttribute('aria-pressed',String(leagueMode));
+  requestAnimationFrame(()=>map.invalidateSize());
+}
+$('league-mode').onclick=()=>{leagueMode=true;lg='';setView('turf');$('league-title').focus()};
+for(const t of document.querySelectorAll('.tab[data-v]'))t.onclick=()=>{leagueMode=false;setView(t.dataset.v)};
+document.querySelector('.method-link').addEventListener('click',()=>showIndices());
 function updateLeaguePanel() {
   const panel=$('league-panel');
   if(!D||!LGT||!panel)return;
@@ -227,7 +236,7 @@ function updateLeaguePanel() {
       <p>${matched ? 'NDVI '+esc(matched[10]??'–')+' · NDMI '+esc(matched[11]??'–')+' · снимка '+esc(matched[12]??'–') : 'Липсва съвпадащ терен със сателитни данни.'}</p>
       ${history?'<h4>Лятна сравнителна оценка по години</h4>'+histSVG(history):''}
       <button type="button" class="league-goto">Покажи на картата</button>
-      <h4>Поддръжка на терена</h4>
+      <details class="league-journal"><summary>Дневник на поддръжката</summary>
       <p>Записите се пазят за този стадион в текущия браузър.</p>
       <form class="league-form">
         <label>Дата <input type="date" name="date" required></label>
@@ -235,7 +244,7 @@ function updateLeaguePanel() {
         <label>Статус <select name="state"><option>Планирана</option><option>Извършена</option></select></label>
         <label>Бележка или измерване <input name="note" maxlength="240" placeholder="Напр. TDR 23 %"></label>
         <button>Запази</button>
-      </form><p class="league-save" role="status"></p><ul class="league-entries"></ul>`;
+      </form><p class="league-save" role="status"></p><ul class="league-entries"></ul></details>`;
     detail.querySelector('.league-goto').onclick=()=>{
       if(view!=='turf')setView('turf');
       map.setView(matched?[matched[1],matched[2]]:[team[4],team[5]],17);
@@ -273,7 +282,13 @@ function updateLeaguePanel() {
     };
   }
   league.onchange=()=>{stadium.value='';updateLeaguePanel()};
-  stadium.onchange=showVenue;
+  stadium.onchange=()=>{
+    showVenue();
+    if(leagueMode&&stadium.value){
+      const {team}=venues.get(stadium.value);
+      map.setView([team[4],team[5]],17);
+    }
+  };
   showVenue();
 }
 
@@ -292,6 +307,6 @@ function showIndices() {
   indicesGuide.scrollIntoView({block: "start"});
   indicesGuide.querySelector("summary").focus({preventScroll: true});
 }
-document.querySelector(".indices-link").addEventListener("click", showIndices);
+
 if (location.hash === "#indices") showIndices();
 </script></body></html>
