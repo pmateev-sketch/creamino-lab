@@ -57,7 +57,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,li:focus-visible{o
 <aside id="league-panel" class="league-panel" aria-labelledby="league-title">
   <h1 id="league-title" tabindex="-1">Стадиони по лиги</h1>
   <div class="league-form">
-    <label>Лига <select name="league"><option value="1">Първа лига</option><option value="2">Втора лига</option></select></label>
+    <label>Лига <select name="league"><option value="1">Първа лига</option><option value="2">Втора лига</option><optgroup label="Трета лига"><option value="3">Северозападна Трета лига</option><option value="4">Североизточна Трета лига</option><option value="5">Югозападна Трета лига</option><option value="6">Югоизточна Трета лига</option></optgroup></select></label>
     <label>Стадион <select name="stadium"><option value="">Зареждам…</option></select></label>
   </div>
   <p class="league-message" role="status"></p>
@@ -298,6 +298,7 @@ function mountFieldChecks(target, venueKey) {
   target.querySelector('.check-print').onclick=()=>window.print();
   try{render(read());}catch{status.textContent='Записите са недостъпни в този браузър.';}
 }
+const thirdTeams=[[3,"Академик","Свищов","Академик",null,null],[3,"Локомотив","Мездра","Локомотив",null,null],[3,"Ком","Берковица","Мрамор",43.23744,23.10761],[3,"Севлиево","Севлиево","Раковски",null,null],[3,"Бдин 1923","Видин","Георги Бенковски",43.99387,22.86347],[3,"Янтра","Полски Тръмбеш","",43.37458,25.62849],[3,"Левски 2007","Левски","",null,null],[3,"Чавдар","Троян","",null,null],[3,"Етър ВТ II","Велико Търново","Трифон Иванов",null,null],[3,"Спартак II","Плевен","Плевен – изкуствен терен",null,null],[3,"Павликени","Павликени","Ганчо Панев",43.23259,25.31731],[3,"Партизан","Червен бряг","",null,null],[4,"Лудогорец III","Разград","Гнездо на орли",null,null],[4,"Черноморец","Балчик","",null,null],[4,"Волов Шумен 2007","Шумен","Цоньо Василев",null,null],[4,"Черноломец 1919","Попово","",null,null],[4,"Бенковски","Исперих","",null,null],[4,"Септември 98","Тервел","",null,null],[4,"Светкавица 2014","Търговище","Димитър Бурков",null,null],[4,"Олимпик","Златни пясъци","Спортпалас",null,null],[4,"Черно море II","Варна","Корабостроител",null,null],[4,"Ботев (Нови пазар)","Каспичан","Локомотив",43.30928,27.16815],[4,"Септември (Драгоево)","Шумен","Мартин Танушев",null,null],[4,"Рилци","Добрич, кв. Рилци","",null,null],[4,"Девня 2005","Девня, кв. Повеляново","",null,null],[4,"Аксаково","Аксаково","",null,null],[4,"Устрем Д","Добрич","Дружба – изкуствен терен",null,null],[4,"Фратрия II","Суворово","",null,null],[4,"Доростол","Силистра","Луи Айер",44.10894,27.25701],[5,"Миньор","Перник","Миньор",42.60664,23.02336],[5,"Оборище","Панагюрище","Орчо войвода",42.51132,24.19059],[5,"Банско тийм","Банско","Св. Петър",41.83376,23.49335],[5,"Струмска слава 1927","Радомир","",null,null],[5,"Сливнишки герой","Сливница","Сливнишки герой",42.85826,23.03225],[5,"Септември II","Герман","",null,null],[5,"Балкан 1929","Ботевград","Христо Ботев",42.90059,23.78656],[5,"Костинброд 2012","Костинброд","Георги Бенковски",42.83302,23.18798],[5,"Беласица","Петрич","Цар Самуил",41.38932,23.19967],[5,"Славия 1913 II","София","Александър Шаламанов – помощен терен",null,null],[5,"Левски II","София","Летище",null,null],[5,"Септември (Симитли)","Крупник","Спартак",41.84322,23.12545],[5,"Кюстендил","Кюстендил","Осогово",42.2763,22.68309],[5,"Национал","София","НСА",null,null],[5,"Ботев 1937","Ихтиман","Христо Ботев",42.43564,23.82837],[5,"ЦСКА III","Костенец","Бенковски",null,null],[5,"Етрополе","Етрополе","",null,null],[5,"Пирин 1941","Разлог","",null,null],[6,"Крумовград","Крумовград","",null,null],[6,"Марица","Милево","",42.14576,25.10116],[6,"Спартак 1947","Пловдив","Спартак – Работнически",null,null],[6,"Ямбол 1915","Ямбол","Тунджа",42.48364,26.49426],[6,"Нефтохимик 1962","Бургас","Лазур",42.51244,27.47038],[6,"ОФК Хасково","Хасково","Хасково",null,null],[6,"Родопа","Смолян","Септември",null,null],[6,"Димитровград 1947","Димитровград","Миньор",42.06576,25.5876],[6,"Гигант","Съединение","",null,null],[6,"Созопол","Българово","Терен Българово",42.61863,27.31274],[6,"Розова долина","Казанлък","Севтополис",42.63068,25.39318],[6,"Ботев II","Пловдив","Никола Щерев – Старика",null,null],[6,"Локомотив 1926 II","Пловдив","Локомотив – помощен терен",null,null],[6,"Загорец","Нова Загора","",null,null],[6,"Марица 1921","Пловдив","Марица",null,null],[6,"Атлетик","Куклен","",42.04027,24.78758],[6,"Секирово","Раковски","Петър Парчевич",null,null],[6,"Левски","Карлово","",null,null]];
 let pilotPending=new URLSearchParams(location.search).get("pilot")==="lazur";
 function updateLeaguePanel() {
   const panel=$('league-panel');
@@ -307,30 +308,32 @@ function updateLeaguePanel() {
   const detail=panel.querySelector('.league-detail');
   const message=panel.querySelector('.league-message');
   if(pilotPending)league.value='2';
+  const third=Number(league.value)>=3;
   const venues=new Map();
-  for(const team of LGT.teams.filter(t=>String(t[0])===league.value)){
-    const key=team[4]+','+team[5];
+  for(const team of (third?thirdTeams:LGT.teams).filter(t=>String(t[0])===league.value)){
+    const key=team[4]===null?'team:'+team[0]+':'+team[1]:team[4]+','+team[5];
     if(!venues.has(key))venues.set(key,{team,clubs:[]});
     venues.get(key).clubs.push(team[1]);
   }
   const current=pilotPending?'42.51244,27.47038':stadium.value;
   stadium.replaceChildren(new Option('Избери стадион',''));
   for(const [key,{team,clubs}] of [...venues].sort((a,b)=>a[1].team[3].localeCompare(b[1].team[3],'bg'))){
-    stadium.add(new Option(team[3]+' · '+team[2]+' · '+clubs.join(' / '),key));
+    stadium.add(new Option((team[3]||'Домакински терен')+' · '+team[2]+' · '+clubs.join(' / '),key));
   }
   if(venues.has(current))stadium.value=current;
-  message.textContent=venues.size+' стадиона · сезон '+LGT.season+' · списък към 20.11.2026';
+  message.textContent=third?venues.size+' отбора · '+[...venues.values()].filter(v=>v.team[4]!==null).length+' терена с позиция · сезон '+LGT.season:venues.size+' стадиона · сезон '+LGT.season+' · списък към 20.11.2026';
   function showVenue(){
     const venue=venues.get(stadium.value);
     detail.replaceChildren();
     if(!venue)return;
     const {team}=venue;
-    const matched=[...LGO].find(([,clubs])=>clubs.includes(team))?.[0];
+    const located=team[4]!==null;
+    const matched=third?D.turf.find(o=>o[1]===team[4]&&o[2]===team[5]):[...LGO].find(([,clubs])=>clubs.includes(team))?.[0];
     const history=matched?H[matched[1]+','+matched[2]]:null;
-    detail.innerHTML=`<h3>${esc(team[3])} · ${esc(team[2])}</h3>
-      <p>${matched ? 'NDVI '+esc(matched[10]??'–')+' · NDMI '+esc(matched[11]??'–')+' · снимка '+esc(matched[12]??'–') : 'Липсва съвпадащ терен със сателитни данни.'}</p>
+    detail.innerHTML=`<h3>${esc(team[3]||team[1])} · ${esc(team[2])}</h3>
+      <p>${matched ? 'NDVI '+esc(matched[10]??'–')+' · NDMI '+esc(matched[11]??'–')+' · снимка '+esc(matched[12]??'–') : located?'Липсва съвпадащ терен със сателитни данни.':'Позицията на домакинския терен предстои да се потвърди.'}</p>
       ${history?'<h4>Лятна сравнителна оценка по години</h4>'+histSVG(history):''}
-      <button type="button" class="league-goto">Покажи на картата</button>
+      <button type="button" class="league-goto" ${located?"":"hidden"}>Покажи на картата</button>
             <section class="field-checks" aria-label="Полеви проверки">
         <h4>Полеви проверки</h4>
         <details><summary>Нова проверка</summary>
@@ -364,8 +367,8 @@ function updateLeaguePanel() {
       if(matched)marks[D.turf.indexOf(matched)]?.openPopup();
       $('map').scrollIntoView({block:'start'});
     };
-    mountFieldChecks(detail.querySelector('.field-checks'),team[4]+','+team[5]);
-    const storage='surface-league-journal:'+team[4]+','+team[5];
+    mountFieldChecks(detail.querySelector('.field-checks'),stadium.value);
+    const storage='surface-league-journal:'+stadium.value;
     const form=detail.querySelector('form');
     form.elements.date.value=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Sofia'}).format(new Date());
     const list=detail.querySelector('.league-entries');
@@ -400,7 +403,7 @@ function updateLeaguePanel() {
     showVenue();
     if(leagueMode&&stadium.value){
       const {team}=venues.get(stadium.value);
-      map.setView([team[4],team[5]],17);
+      if(team[4]!==null)map.setView([team[4],team[5]],17);
     }
   };
   if(pilotPending){pilotPending=false;stadium.onchange()}else showVenue();
