@@ -3,7 +3,7 @@
   const periodMs = 30 * 86400000;
   const archiveStart = Date.parse('2025-12-03');
   const labels = ['NDVI', 'NDMI', 'SAVI', 'EVI'];
-  const number = new Intl.NumberFormat('bg-BG', {minimumFractionDigits: 3, maximumFractionDigits: 3});
+  const number = new Intl.NumberFormat('bg-BG', {minimumFractionDigits: 2, maximumFractionDigits: 2});
   const date = new Intl.DateTimeFormat('bg-BG', {dateStyle: 'medium', timeZone: 'UTC'});
   const descriptions = [
     "NDVI показва колко активно и плътно е зеленото покритие. По-високи стойности обикновено означават повече активна растителност. Сравнявай същия терен в сходен сезон, защото зимният покой и рядкото покритие също понижават индекса.",
@@ -12,7 +12,7 @@
     "EVI е чувствителен към промени в по-гъста растителност. Използва и синия канал, за да намали част от атмосферното влияние. Сравнявай EVI със стойности на EVI от сходни периоди."
   ];
   const changeThreshold = 0.10;
-  const signed = new Intl.NumberFormat('bg-BG', {signDisplay: 'always', minimumFractionDigits: 3, maximumFractionDigits: 3});
+  const signed = new Intl.NumberFormat('bg-BG', {signDisplay: 'always', minimumFractionDigits: 2, maximumFractionDigits: 2});
   const colors = ['#087953', '#245b9e', '#90500e', '#72339e'];
   const formatDate = value => date.format(new Date(value));
 
@@ -24,7 +24,7 @@
     status.className = 'note';
     status.textContent = 'Зареждане на измерванията…';
     target.append(status);
-    const rows = await (archiveRequest ||= fetch('stadium-monthly.json?v=5d6c322').then(response => {
+    const rows = await (archiveRequest ||= fetch('stadium-monthly.json?v=e2cf602').then(response => {
       if (!response.ok) throw new Error('Satellite archive unavailable');
       return response.json();
     })).then(data => data[key], () => {
@@ -41,7 +41,7 @@
     target.innerHTML = `
       <p class="note">Sentinel‑2 L2A · ${periods.length} валидни 30-дневни периода · дек. 2025 – дек. 2026.
         Датите са начало на периода. Прекъсване означава недостатъчно валидни пиксели.
-        <a href="https://www.openstreetmap.org/way/${way}">Контур © OpenStreetMap</a></p>
+        ${way ? `<a href="https://www.openstreetmap.org/way/${way}">Контур © OpenStreetMap</a>` : 'Контур, очертан по сателитна снимка.'}</p>
       <label>Индекс <select>${labels.map(label => `<option>${label}</option>`).join('')}</select></label>
       <p class="lazur-explanation" aria-live="polite"></p>
       <p class="note"><a href="#indices" onclick="showIndices()">Методика и формули за всички индекси</a></p>
