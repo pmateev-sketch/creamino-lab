@@ -19,6 +19,15 @@
   const colors = ['#087953', '#245b9e', '#90500e', '#72339e'];
   const bounds = [[42.51188, 27.46971], [42.51263, 27.47102]];
   const pitch = [[42.51249, 27.46971], [42.51263, 27.47092], [42.51203, 27.47102], [42.51188, 27.46983]];
+  const [southWest, northEast] = bounds;
+  const mercatorY = latitude => Math.log(Math.tan(Math.PI / 4 + latitude * Math.PI / 360));
+  const top = mercatorY(northEast[0]);
+  const bottom = mercatorY(southWest[0]);
+  const clip = 'polygon(' + pitch.map(([lat, lng]) => {
+    const x = 100 * (lng - southWest[1]) / (northEast[1] - southWest[1]);
+    const y = 100 * (top - mercatorY(lat)) / (top - bottom);
+    return x.toFixed(5) + '% ' + y.toFixed(5) + '%';
+  }).join(', ') + ')';
   const rasters = [
     'iVBORw0KGgoAAAANSUhEUgAAAAsAAAAICAYAAAAvOAWIAAAAUUlEQVR4XmNgQAaFzq99N8e+BtFYMTIHpBCGMRSCMEwCWSFJijEUwTC6AF7F6CZvv5EEpv+fDQbjJ3kGcMwAIkCCG42swQIgGhdmQBdAkUQDAEbcnuzZtkk9AAAAAElFTkSuQmCC',
     'iVBORw0KGgoAAAANSUhEUgAAAAUAAAAECAYAAABGM/VAAAAAK0lEQVR4XmNYmXf5NQinu+6CYwaYILIEiuCjjrlgzPBte8VrGP7/9i4YAwC+4Di65fVPdAAAAABJRU5ErkJggg==',
@@ -44,7 +53,7 @@
       <p class="lazur-latest" aria-live="polite"></p>
       <button type="button" class="lazur-zoom">Приближи цветния слой</button>
       <label><input type="checkbox" class="lazur-layer" checked> Цветен слой на картата</label>
-      <p class="note">Карта за периода 29.10–28.11.2026 г. Прозрачните клетки са извън контура или са без валидно наблюдение.</p>
+      <p class="note">Карта за периода 29.10–28.11.2026 г. · <span class="lazur-resolution"></span>. Белият контур е приблизителен. Клетките по края може да включват части от пистата или трибуните.</p>
       <ul class="lazur-legend" aria-label="Легенда на цветния слой" style="display:flex;flex-wrap:wrap;gap:4px 12px;list-style:none;padding:0"></ul>
       <div class="lazur-chart"></div>
       <details>
@@ -81,11 +90,13 @@
       legend.replaceChildren();
       if (!layer.checked) return;
       const index = select.selectedIndex;
+      target.querySelector('.lazur-resolution').textContent = index === 1 ? 'спектрални канали с 20 м резолюция' : 'спектрални канали с 10 м резолюция';
       const {cuts, palette} = index === 1 ? moisture : vegetation;
       const image = L.imageOverlay('data:image/png;base64,' + rasters[index], bounds, {
         alt: 'Цветен слой ' + labels[index]
       }).addTo(overlay);
       image.getElement().style.imageRendering = 'pixelated';
+      image.getElement().style.clipPath = clip;
       L.polygon(pitch, {color: '#fff', weight: 2, fill: false, interactive: false}).addTo(overlay);
       const formatCut = value => String(value).replace('.', ',');
       palette.forEach((color, i) => {
