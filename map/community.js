@@ -40,7 +40,7 @@ function load(){sb.from('live_reports').select('*').then(({data})=>{layer.clearL
  sb.from('approved_places').select('*').then(({data})=>{(data||[]).forEach(p=>L.circleMarker([p.lat,p.lon],{radius:7,color:'#fff',weight:2,fillColor:'#0b6fb8',fillOpacity:1}).bindPopup(`<div class="pop"><h3>${esc(p.name)}</h3><div class="st">${PK[p.kind]||''} · добавено от потребител</div>${p.note?`<div>${esc(p.note)}</div>`:''}</div>`).addTo(layer))});
  sb.from('activity_heat').select('*').then(({data})=>{heat.clearLayers();(data||[]).forEach(h=>L.circle([h.lat,h.lon],{radius:500,stroke:false,fillColor:'#e0703a',fillOpacity:Math.min(.6,.12+h.people*.04)}).bindPopup(`<div class="pop"><b>${ACTV[h.activity]||''}</b><div class="st">${h.people} души за 30 дни</div></div>`).addTo(heat))});}
 window.setCommunityMapVisible=visible=>{visible?layer.addTo(map):layer.remove()};
-window.setCommunityMapVisible(document.getElementById('league-mode')?.getAttribute('aria-pressed')!=='true');
+window.setCommunityMapVisible(document.querySelector('.tab[data-v="active"]')?.getAttribute('aria-selected')==='true');
 window.CREAMINO_HEAT=on=>{on?heat.addTo(map):heat.remove()};
 function vote(id,still,el){if(!user){el.querySelector('.row').outerHTML='<small>Влезте от „＋ Сигнал / място“, за да потвърдите.</small>';return}
  sb.from('report_votes').upsert({report_id:id,still_there:still},{onConflict:'report_id,user_id',ignoreDuplicates:false}).then(({error})=>{el.querySelector('.row').outerHTML=`<small>${error?'Не се записа: '+esc(error.message):'Благодарим!'}</small>`;if(!error){if(!still){resolvedReports.add(id);map.closePopup()}load()}})}
