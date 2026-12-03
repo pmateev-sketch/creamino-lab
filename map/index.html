@@ -66,6 +66,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,li:focus-visible{o
   </div>
   <p class="league-message" role="status"></p>
   <div class="league-detail"></div>
+  <details class="league-ratings" style="margin-top:12px"><summary></summary><div style="overflow:auto"></div></details>
 </aside></main>
 
 <details class="index-guide" id="indices">
@@ -468,6 +469,29 @@ function updateLeaguePanel() {
     if(!venues.has(key))venues.set(key,{team,clubs:[]});
     venues.get(key).clubs.push(team[1]);
   }
+  const matchedByTeam=new Map();
+  if(!third)for(const [pitch,teams] of LGO)for(const team of teams)matchedByTeam.set(team,pitch);
+  const surfaceFor=team=>third?D.turf.find(o=>o[1]===team[4]&&o[2]===team[5]):matchedByTeam.get(team);
+  const validRating=pitch=>pitch&&/^[A-D]$/.test(pitch[8])&&Number.isFinite(pitch[9]);
+  const ratingText=pitch=>validRating(pitch)?pitch[8]+' · '+pitch[9]+'/100':'Без оценка';
+  const ratings=panel.querySelector('.league-ratings');
+  ratings.hidden=third;
+  if(!third){
+    const ordered=[...venues].map(([key,{team}])=>({key,team,pitch:surfaceFor(team)}))
+      .sort((a,b)=>(validRating(b.pitch)?b.pitch[9]:-1)-(validRating(a.pitch)?a.pitch[9]:-1)
+        ||a.team[3].localeCompare(b.team[3],'bg'));
+    const rated=ordered.filter(({pitch})=>validRating(pitch)).length;
+    ratings.querySelector('summary').textContent='Оценки на стадионите · '+rated+' от '+ordered.length;
+    ratings.querySelector('div').innerHTML=`<table class="match-metrics"><thead><tr><th scope="col">Стадион</th><th scope="col">Оценка</th></tr></thead><tbody>${ordered.map(({key,team,pitch})=>`
+      <tr><th scope="row"><button type="button" data-venue="${esc(key)}">${esc(team[3]||team[1])} · ${esc(team[2])}</button></th><td>${esc(ratingText(pitch))}</td></tr>`).join('')}</tbody></table>`;
+    ratings.querySelector('div').onclick=event=>{
+      const button=event.target.closest('button[data-venue]');
+      if(!button)return;
+      stadium.value=button.dataset.venue;
+      stadium.onchange();
+      detail.querySelector('h3')?.scrollIntoView({block:'nearest'});
+    };
+  }
   const current=pilotPending?'42.51244,27.47038':stadium.value;
   stadium.replaceChildren(new Option('Избери стадион',''));
   for(const [key,{team,clubs}] of [...venues].sort((a,b)=>a[1].team[3].localeCompare(b[1].team[3],'bg'))){
@@ -481,9 +505,11 @@ function updateLeaguePanel() {
     if(!venue)return;
     const {team}=venue;
     const located=team[4]!==null;
-    const matched=third?D.turf.find(o=>o[1]===team[4]&&o[2]===team[5]):[...LGO].find(([,clubs])=>clubs.includes(team))?.[0];
+    const matched=surfaceFor(team);
     const history=matched?H[matched[1]+','+matched[2]]:null;
     detail.innerHTML=`<h3>${esc(team[3]||team[1])} · ${esc(team[2])}</h3>
+      <p><strong>Сателитна оценка</strong> <span class="badge" style="background:${gcol(matched?.[8])}">${esc(ratingText(matched))}</span>${validRating(matched)?' · '+esc(GN[matched[8]].slice(4)):matched?' · '+esc(GN[matched[8]]||'Липсва валидна оценка'):''}</p>
+      <p class="note">Сравнителна оценка по NDVI. <a href="#indices" onclick="showIndices()">Как се тълкува оценката A–D</a></p>
       <p>${matched ? 'NDVI '+esc(matched[10]??'–')+' · NDMI '+esc(matched[11]??'–')+' · снимка '+esc(matched[12]??'–') : located?'Липсва съвпадащ терен със сателитни данни.':'Позицията на домакинския терен предстои да се потвърди.'}</p>
       ${history?'<h4>Лятна сравнителна оценка по години</h4>'+histSVG(history):''}
       ${stadium.value==='42.51244,27.47038'?'<section class="league-match lazur-history"></section>':''}
