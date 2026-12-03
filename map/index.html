@@ -474,16 +474,27 @@ function updateLeaguePanel() {
   const surfaceFor=team=>third?D.turf.find(o=>o[1]===team[4]&&o[2]===team[5]):matchedByTeam.get(team);
   const validRating=pitch=>pitch&&/^[A-D]$/.test(pitch[8])&&Number.isFinite(pitch[9]);
   const ratingText=pitch=>validRating(pitch)?pitch[8]+' · '+pitch[9]+'/100':'Без оценка';
+  const historyFor=pitch=>pitch?H[pitch[1]+','+pitch[2]]:null;
+  const trendFor=pitch=>{
+    const seasons=(historyFor(pitch)||[]).filter(([year,score])=>Number.isFinite(year)&&Number.isFinite(score)).sort((a,b)=>a[0]-b[0]);
+    if(seasons.length<2)return '';
+    const [previous,current]=seasons.slice(-2);
+    const delta=current[1]-previous[1];
+    const arrow=delta>0?'↑':delta<0?'↓':'→';
+    const color=delta>0?'#087953':delta<0?'#a92c3f':'#586861';
+    const change=delta>0?'+'+delta:delta<0?'−'+Math.abs(delta):'0';
+    const description='Лятна оценка '+previous[0]+' → '+current[0]+' г. ('+previous[1]+' → '+current[1]+' точки)';
+    return `<span style="color:${color};font-weight:750;white-space:nowrap" title="${description}" aria-label="${description}">${arrow} ${change}</span>`;
+  };
   const ratings=panel.querySelector('.league-ratings');
-  ratings.hidden=third;
-  if(!third){
+  {
     const ordered=[...venues].map(([key,{team}])=>({key,team,pitch:surfaceFor(team)}))
       .sort((a,b)=>(validRating(b.pitch)?b.pitch[9]:-1)-(validRating(a.pitch)?a.pitch[9]:-1)
         ||a.team[3].localeCompare(b.team[3],'bg'));
     const rated=ordered.filter(({pitch})=>validRating(pitch)).length;
     ratings.querySelector('summary').textContent='Оценки на стадионите · '+rated+' от '+ordered.length;
-    ratings.querySelector('div').innerHTML=`<table class="match-metrics"><thead><tr><th scope="col">Стадион</th><th scope="col">Оценка</th></tr></thead><tbody>${ordered.map(({key,team,pitch})=>`
-      <tr><th scope="row"><button type="button" data-venue="${esc(key)}">${esc(team[3]||team[1])} · ${esc(team[2])}</button></th><td>${esc(ratingText(pitch))}</td></tr>`).join('')}</tbody></table>`;
+    ratings.querySelector('div').innerHTML=`<table class="match-metrics"><thead><tr><th scope="col">Стадион</th><th scope="col">Оценка</th><th scope="col">Лятна промяна</th></tr></thead><tbody>${ordered.map(({key,team,pitch})=>`
+      <tr><th scope="row"><button type="button" data-venue="${esc(key)}">${esc(team[3]||team[1])} · ${esc(team[2])}</button></th><td>${esc(ratingText(pitch))}</td><td>${trendFor(pitch)||'—'}</td></tr>`).join('')}</tbody></table><p class="note">Стрелките показват разликата в точки между последните две налични летни оценки. Тирето означава, че няма две оценки за сравнение.</p>`;
     ratings.querySelector('div').onclick=event=>{
       const button=event.target.closest('button[data-venue]');
       if(!button)return;
@@ -506,12 +517,12 @@ function updateLeaguePanel() {
     const {team}=venue;
     const located=team[4]!==null;
     const matched=surfaceFor(team);
-    const history=matched?H[matched[1]+','+matched[2]]:null;
+    const history=historyFor(matched);
     detail.innerHTML=`<h3>${esc(team[3]||team[1])} · ${esc(team[2])}</h3>
       <p><strong>Сателитна оценка</strong> <span class="badge" style="background:${gcol(matched?.[8])}">${esc(ratingText(matched))}</span>${validRating(matched)?' · '+esc(GN[matched[8]].slice(4)):matched?' · '+esc(GN[matched[8]]||'Липсва валидна оценка'):''}</p>
       <p class="note">Сравнителна оценка по NDVI. <a href="#indices" onclick="showIndices()">Как се тълкува оценката A–D</a></p>
       <p>${matched ? 'NDVI '+esc(matched[10]??'–')+' · NDMI '+esc(matched[11]??'–')+' · снимка '+esc(matched[12]??'–') : located?'Липсва съвпадащ терен със сателитни данни.':'Позицията на домакинския терен предстои да се потвърди.'}</p>
-      ${history?'<h4>Лятна сравнителна оценка по години</h4>'+histSVG(history):''}
+      ${history?'<h4>Лятна сравнителна оценка по години</h4>'+(trendFor(matched)?'<p class="note">Последна лятна промяна '+trendFor(matched)+'</p>':'')+histSVG(history):''}
       ${!third?'<section class="league-match lazur-history"></section>':''}
       <section class="league-match" aria-label="Сравнение с противника">
         <h4>Мач и терен на противника</h4>
