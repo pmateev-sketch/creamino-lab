@@ -83,7 +83,8 @@
       const changesList = target.querySelector('.lazur-changes');
       changesList.replaceChildren(...changes.map(({i, delta}) => {
         const item = document.createElement('li');
-        item.textContent = `${formatDate(rows[i - 1][0])} → ${formatDate(rows[i][0])} · ${delta < 0 ? 'спад' : 'покачване'} ${signed.format(delta)}`;
+        const gap = Date.parse(rows[i][0]) - Date.parse(rows[i - 1][0]) > periodMs;
+        item.textContent = `${formatDate(rows[i - 1][0])} → ${formatDate(rows[i][0])} · ${delta < 0 ? 'спад' : 'покачване'} ${signed.format(delta)}${gap ? ' (след пропуск в наблюденията)' : ''}`;
         item.style.color = changeColor(delta);
         return item;
       }));
