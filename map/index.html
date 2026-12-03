@@ -99,6 +99,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,li:focus-visible{o
 <footer id="foot">Оценката A–D е сравнителен сателитен индекс на растителността (NDVI, Copernicus Sentinel-2) спрямо останалите тревни терени в България за същия период. Не е оценка по FIFA, не мери твърдост и не замества измерване на място; през зимата тревата е в покой. Ски писти: приблизителен дял със сняг по последната достъпна безоблачна снимка, не са проверени работата и безопасността на пистите. Контури: © сътрудници на OpenStreetMap (ODbL) през Overture Maps. Сателитна основа: Esri World Imagery. Лиги: Wikipedia (сезон 2026/27). Времето: <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0). <a href="privacy.html">Лични данни</a></footer>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="lazur-history.js?v=b4547fb"></script>
+<script src="pitch-operations.js?v=818319d"></script>
 <script>
 {
 const TN={F:'Футболен терен',S:'Стадион',G:'Голф игрище'};
@@ -427,7 +428,11 @@ function mountOpponent(panel, venue, venues, selectedKey, league) {
   const lookup=(club)=>[...venues].filter(([,v])=>v.clubs.includes(club));
   const stats=(team)=>team[0]>=3?D.turf.find(o=>o[1]===team[4]&&o[2]===team[5]):[...LGO].find(([,clubs])=>clubs.includes(team))?.[0];
   const format=(time)=>time.slice(8,10)+'.'+time.slice(5,7)+'.'+time.slice(0,4)+' · '+time.slice(11);
-  fixtures.forEach(([,time,home,away],i)=>matches.add(new Option(home+' — '+away+' · '+format(time),String(i))));
+  fixtures.forEach(([,time,home,away],i)=>{
+    const option=new Option(home+' — '+away+' · '+format(time),String(i));
+    option.dataset.date=time.slice(0,10);
+    matches.add(option);
+  });
   for(const [key,v] of venues) {
     if(key!==selectedKey)opponents.add(new Option(v.clubs.join(' / ')+' · '+(v.team[3]||v.team[2]),key));
   }
@@ -679,6 +684,7 @@ function updateLeaguePanel(fitLeague=false) {
       <p>${synthetic?'Оценката A–D се прилага за естествена трева.':matched ? 'NDVI '+esc(matched[10]??'–')+' · NDMI '+esc(matched[11]??'–')+' · снимка '+esc(matched[12]??'–') : located?'Липсва съвпадащ терен със сателитни данни.':'Позицията на домакинския терен предстои да се потвърди.'}</p>
       ${history?'<h4>Лятна сравнителна оценка по години</h4>'+(trendFor(matched)?'<p class="note">Последна лятна промяна '+trendFor(matched)+'</p>':'')+histSVG(history):''}
       ${!third?'<section class="league-match lazur-history"></section>':''}
+      <section class="league-match pitch-operations" aria-label="Паспорт на настилката"></section>
       <section class="league-match" aria-label="Сравнение с противника">
         <h4>Мач и терен на противника</h4>
         <div class="league-form">
@@ -731,11 +737,22 @@ function updateLeaguePanel(fitLeague=false) {
       else if(matched)marks[D.turf.indexOf(matched)]?.openPopup();
       $('map').scrollIntoView({block:'start'});
     };
-    mountOpponent(detail.querySelector('.league-match'),venue,venues,stadium.value,Number(league.value));
+    const operations=detail.querySelector('.pitch-operations');
+    window.mountPitchOperations?.(operations,stadium.value,(team[3]||team[1])+' · '+team[2],synthetic?'Изкуствена настилка':validRating(matched)?'Тревно покритие по сателитни данни':'Непотвърдена настилка');
+    const opponent=detail.querySelector('[aria-label="Сравнение с противника"]');
+    mountOpponent(opponent,venue,venues,stadium.value,Number(league.value));
+    const matchSelect=opponent.querySelector('[name=match]');
+    const matchDate=operations.querySelector('.pitch-match-date');
+    function syncMatchPlan(){
+      const day=matchSelect.selectedOptions[0]?.dataset.date;
+      if(day&&matchDate){matchDate.value=day;matchDate.dispatchEvent(new Event('change'))}
+    }
+    syncMatchPlan();
+    matchSelect.addEventListener('change',syncMatchPlan);
     renderStadiumWorks(detail.querySelector('.league-works'),stadium.value);
     mountFieldChecks(detail.querySelector('.field-checks'),stadium.value);
     const storage='surface-league-journal:'+stadium.value;
-    const form=detail.querySelector('form');
+    const form=detail.querySelector('.league-journal form');
     form.elements.date.value=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Sofia'}).format(new Date());
     const list=detail.querySelector('.league-entries');
     const status=detail.querySelector('.league-save');
