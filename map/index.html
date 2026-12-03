@@ -99,7 +99,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,li:focus-visible{o
 </details>
 <footer id="foot">Оценката A–D е сравнителен сателитен индекс на растителността (NDVI, Copernicus Sentinel-2) спрямо останалите тревни терени в България за същия период. Не е оценка по FIFA, не мери твърдост и не замества измерване на място; през зимата тревата е в покой. Ски писти: приблизителен дял със сняг по последната достъпна безоблачна снимка, не са проверени работата и безопасността на пистите. Контури: © сътрудници на OpenStreetMap (ODbL) през Overture Maps. Активни места: паркове и площадки от OpenStreetMap, достъпът не е проверен. Открити води: водно огледало и хлорофилен индекс (NDCI), не е анализ на водата. Сателитна основа: Esri World Imagery. Лиги: Wikipedia (сезон 2026/27). Времето: <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0). <a href="privacy.html">Лични данни</a></footer>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="lazur-history.js?v=c1b1b51"></script>
+<script src="lazur-history.js?v=1f7b45b"></script>
 <script>
 {
 const TN={F:'Футболен терен',S:'Стадион',G:'Голф игрище'};
@@ -512,7 +512,7 @@ function updateLeaguePanel() {
       <p class="note">Сравнителна оценка по NDVI. <a href="#indices" onclick="showIndices()">Как се тълкува оценката A–D</a></p>
       <p>${matched ? 'NDVI '+esc(matched[10]??'–')+' · NDMI '+esc(matched[11]??'–')+' · снимка '+esc(matched[12]??'–') : located?'Липсва съвпадащ терен със сателитни данни.':'Позицията на домакинския терен предстои да се потвърди.'}</p>
       ${history?'<h4>Лятна сравнителна оценка по години</h4>'+histSVG(history):''}
-      ${stadium.value==='42.51244,27.47038'?'<section class="league-match lazur-history"></section>':''}
+      ${!third?'<section class="league-match lazur-history"></section>':''}
       <section class="league-match" aria-label="Сравнение с противника">
         <h4>Мач и терен на противника</h4>
         <div class="league-form">
@@ -557,7 +557,7 @@ function updateLeaguePanel() {
         <button>Запази</button>
       </form><p class="league-save" role="status"></p><ul class="league-entries"></ul></details>`;
     const lazurHistory=detail.querySelector('.lazur-history');
-    if(lazurHistory)window.mountLazurHistory?.(lazurHistory);
+    if(lazurHistory)window.mountStadiumHistory?.(lazurHistory,stadium.value,team[3]||team[1]);
     detail.querySelector('.league-goto').onclick=()=>{
       if(view!=='turf')setView('turf');
       map.setView(matched?[matched[1],matched[2]]:[team[4],team[5]],17);
