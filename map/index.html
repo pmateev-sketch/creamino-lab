@@ -49,6 +49,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,li:focus-visible{o
 @media print{.league-match{display:none}}
 .match-passport,.match-weather{margin-top:10px;padding-top:8px;border-top:1px solid #cbd9d0}.league-match h5{margin:0;font-size:13px}.match-passport dl{margin:6px 0}.match-passport dl div{display:flex;justify-content:space-between;gap:8px}.match-passport dd{margin:0;text-align:right}.match-passport a,.match-weather a{font-size:12px}
 .league-works{margin:12px 0;padding:10px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.league-works summary{cursor:pointer;font-weight:700}.works-list{padding-left:0;margin:6px 0}.works-list li{display:block;cursor:default;padding:8px 0;font-size:13px}.works-list p,.works-empty{margin:4px 0;font-size:13px}.league-works a{overflow-wrap:anywhere}
+@media(max-width:860px){html,body{height:auto}body{display:block}main{height:auto;grid-template-rows:minmax(320px,56vh) auto}}
 </style></head><body>
 <header><b>Ω Surface Map · Сателитна карта</b><a href="https://pointsurface.com/">Point Surface</a>
 <nav class="tabs" aria-label="Изглед на картата"><button class="tab" id="league-mode" type="button" aria-pressed="true">Стадиони по лиги</button><button class="tab" data-v="turf" aria-selected="false">Спортни терени</button><button class="tab" data-v="piste" aria-selected="false">Ски писти</button><button class="tab" data-v="golf" aria-selected="false">Голф терени</button></nav><a class="method-link" href="#indices">Методика</a></header>
@@ -67,6 +68,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,li:focus-visible{o
   <p class="league-message" role="status"></p>
   <div class="league-detail"></div>
   <details class="league-ratings" style="margin-top:12px"><summary></summary><div style="overflow:auto"></div></details>
+  <details class="league-checklist" style="margin-top:12px" hidden><summary>Терени за проверка тази седмица</summary><div style="overflow:auto"></div></details>
 </aside></main>
 
 <details class="index-guide" id="indices">
@@ -98,15 +100,16 @@ button:focus-visible,input:focus-visible,select:focus-visible,li:focus-visible{o
 </details>
 <footer id="foot">Оценката A–D е сравнителен сателитен индекс на растителността (NDVI, Copernicus Sentinel-2) спрямо останалите тревни терени в България за същия период. Не е оценка по FIFA, не мери твърдост и не замества измерване на място; през зимата тревата е в покой. Ски писти: приблизителен дял със сняг по последната достъпна безоблачна снимка, не са проверени работата и безопасността на пистите. Контури: © сътрудници на OpenStreetMap (ODbL) през Overture Maps. Сателитна основа: Esri World Imagery. Лиги: Wikipedia (сезон 2026/27). Времето: <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0). <a href="privacy.html">Лични данни</a></footer>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="lazur-history.js?v=b4547fb"></script>
-<script src="pitch-operations.js?v=818319d"></script>
+<script src="lazur-history.js?v=20261203"></script>
+<script src="pitch-operations.js?v=20261203"></script>
 <script>
 {
 const TN={F:'Футболен терен',S:'Стадион',G:'Голф игрище'};
 let renderLeagueMarkers=()=>{};
 const publicViews=new Set(["turf","piste","golf"]);
-let leagueMode=!publicViews.has(location.hash.slice(1));
-let H={},LGT=null,LGO=new Map(),lg='',RS=null,WX=null;
+const legacyView={active:'Активни места',water:'Открити води'}[location.hash.slice(1)];
+let leagueMode=!publicViews.has(location.hash.slice(1))&&!legacyView;
+let H={},MONTHLY=null,LGT=null,LGO=new Map(),lg='',RS=null,WX=null;
 const LGN={1:'Първа лига',2:'Втора лига'};
 function attachLeagues(){if(!LGT||!D)return;LGO=new Map();for(const t of LGT.teams){let b=null,bd=1e9;for(const o of D.turf){const d=(o[1]-t[4])**2+((o[2]-t[5])*.74)**2;if(d<bd){bd=d;b=o}}if(Math.sqrt(bd)*111000<250){if(!LGO.has(b))LGO.set(b,[]);LGO.get(b).push(t)}}}
 const RN={'Стойките':'Пампорово','Проглед':'Пампорово','Говедарци':'Мальовица','Район Витоша':'Витоша (Алеко)','Чепеларе':'Чепеларе (Мечи чал)','м. Шумако':'Шумако (Троянски Балкан)'};
@@ -181,7 +184,7 @@ function histSVG(R){if(!R||R.length<2)return'';const W=250,H=86,l=22,r=6,t=8,b=1
 const ln=(i,c)=>`<path d="${R.map((o,j)=>(j?'L':'M')+x(o[0]).toFixed(1)+' '+yy(o[i]).toFixed(1)).join('')}" fill="none" stroke="${c}" stroke-width="2"/>`+R.map(o=>`<circle cx="${x(o[0]).toFixed(1)}" cy="${yy(o[i]).toFixed(1)}" r="2.2" fill="${c}"><title>${o[0]}: ${o[i]}</title></circle>`).join('');
 let g='';for(const v of[0,50,100])g+=`<line x1="${l}" x2="${W-r}" y1="${yy(v)}" y2="${yy(v)}" stroke="rgba(128,140,140,.25)"/><text x="${l-4}" y="${yy(v)+3}" font-size="8" text-anchor="end" fill="#7d8f8a">${v}</text>`;
 for(const y of[2017,2020,2023,2026])g+=`<text x="${x(y)}" y="${H-4}" font-size="8" text-anchor="${y>2025?"end":y<2018?"start":"middle"}" fill="#7d8f8a">${y}</text>`;
-return`<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:${W}px;display:block;margin-top:4px" role="img" aria-label="Качество и прогнозен риск по години">${g}${ln(1,'#2a9d57')}${ln(2,'#e0703a')}</svg><div style="font-size:11px;line-height:1.35"><b style="color:#2a9d57">●</b> качество (лятна растителност) <b style="color:#e0703a">●</b> прогнозен сърфейс риск<br><span style="color:#7d8f8a">Сателитен индикатор, 0–100 спрямо всички терени в БГ за годината (юни–август). Не е измерен SRS и не е оценка по FIFA.</span></div>`}
+return`<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:${W}px;display:block;margin-top:4px" role="img" aria-label="Лятна сравнителна оценка по години">${g}${ln(1,'#2a9d57')}</svg><div style="font-size:11px;line-height:1.35"><b style="color:#2a9d57">●</b> лятна сравнителна оценка на растителността<br><span style="color:#7d8f8a">Сателитен индикатор (NDVI, юни–август), 0–100 спрямо всички тревни терени в България за същата година. Не е измерване на място и не е оценка по FIFA.</span></div>`}
 const WT={reservoir:'Язовир',lake:'Езеро',water:'Водоем',pond:'Езерце',basin:'Басейн',lagoon:'Лагуна'};
 const acol=v=>v==null?'#9aa59e':v<0?'#1f6fb2':v<0.1?'#36a3a0':v<0.2?'#c9a227':'#5e8c1f';
 const alg=v=>v==null?['облачно','Няма чиста снимка.']:v<0?['ниско','Бистра вода по сателита.']:v<0.1?['умерено','Леко зеленикава вода.']:v<0.2?['повишено','Вероятно повече водорасли или мътна вода.']:['високо','Вероятен цъфтеж на водорасли или плитко, обрасло място.'];
@@ -327,8 +330,9 @@ function syncWorkspace(){
 }
 $('league-mode').onclick=()=>{leagueMode=true;lg='';setView('turf');$('league-title').focus()};
 for(const t of document.querySelectorAll('.tab[data-v]'))t.onclick=()=>{leagueMode=false;setView(t.dataset.v)};
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(D&&publicViews.has(h)){leagueMode=false;setView(h)}});
 document.querySelector('.method-link').addEventListener('click',()=>showIndices());
-const matchFixtures=[[1,"2026-12-03T18:30","Левски","Лудогорец"],[1,"2026-12-04T12:30","Славия","Ботев Враца"],[1,"2026-12-05T15:00","ЦСКА 1948","Локомотив София"],[1,"2026-12-05T17:30","ЦСКА София","Септември"],[1,"2026-12-06T12:45","Арда","Дунав"],[1,"2026-12-06T15:15","Локомотив Пловдив","Левски"],[1,"2026-12-06T17:45","Спартак Варна","Ботев Пловдив"],[1,"2026-12-07T18:00","Лудогорец","Черно море"],[2,"2026-12-04T15:15","Берое","Черноморец"],[2,"2026-12-05T12:30","Вихрен","Хебър"],[2,"2026-12-05T14:00","Локомотив ГО","Лудогорец II"],[2,"2026-12-05T14:00","Янтра","Етър"],[2,"2026-12-05T14:00","Несебър","Монтана"],[2,"2026-12-05T14:00","Спортист","Добруджа"],[2,"2026-12-06T14:00","ЦСКА II","Пирин"],[2,"2026-12-06T14:00","Рилски спортист","Фратрия"],[2,"2026-12-06T14:00","Марек","Спартак Плевен"],[4,"2026-12-05T14:00","Аксаково","Устрем Д"],[4,"2026-12-05T14:00","Олимпик","Фратрия II"],[4,"2026-12-05T14:00","Светкавица 2014","Девня 2005"],[4,"2026-12-05T14:00","Рилци","Септември 98"],[4,"2026-12-05T14:00","Волов Шумен 2007","Бенковски"],[4,"2026-12-05T14:30","Черно море II","Септември (Драгоево)"],[4,"2026-12-06T14:00","Черноморец","Лудогорец III"],[4,"2026-12-06T14:00","Ботев (Нови пазар)","Доростол","Суворово"],[6,"2026-12-05T14:00","Нефтохимик 1962","Гигант","Българово"],[6,"2026-12-05T14:00","Ботев II","Атлетик"],[6,"2026-12-05T14:00","Локомотив 1926 II","Спартак 1947"]];
+const matchFixtures=[[1,"2026-12-03T18:30","Левски","Лудогорец"],[1,"2026-12-04T12:30","Славия","Ботев Враца"],[1,"2026-12-05T15:00","ЦСКА 1948","Локомотив София"],[1,"2026-12-05T17:30","ЦСКА София","Септември"],[1,"2026-12-06T12:45","Арда","Дунав"],[1,"2026-12-06T15:15","Локомотив Пловдив","Левски"],[1,"2026-12-06T17:45","Спартак Варна","Ботев Пловдив"],[1,"2026-12-07T18:00","Лудогорец","Черно море"],[2,"2026-12-04T15:15","Берое","Черноморец"],[2,"2026-12-05T12:30","Вихрен","Хебър"],[2,"2026-12-05T14:00","Локомотив ГО","Лудогорец II"],[2,"2026-12-05T14:00","Янтра","Етър"],[2,"2026-12-05T14:00","Несебър","Монтана"],[2,"2026-12-05T14:00","Спортист","Добруджа"],[2,"2026-12-06T14:00","ЦСКА II","Пирин"],[2,"2026-12-06T14:00","Рилски спортист","Фратрия"],[2,"2026-12-06T14:00","Марек","Спартак Плевен"],[4,"2026-12-05T14:00","Аксаково","Устрем Д"],[4,"2026-12-05T14:00","Олимпик","Фратрия II"],[4,"2026-12-05T14:00","Рилци","Септември 98"],[4,"2026-12-05T14:00","Волов Шумен 2007","Бенковски"],[4,"2026-12-05T14:30","Черно море II","Септември (Драгоево)"],[4,"2026-12-06T14:00","Черноморец","Лудогорец III"],[4,"2026-12-06T14:00","Ботев (Нови пазар)","Доростол","Суворово"],[5,"2026-12-06T13:00","Септември II","Струмска слава 1927","57-мо училище"],[6,"2026-12-05T14:00","Нефтохимик 1962","Гигант","Българово"],[6,"2026-12-05T14:00","Ботев II","Атлетик","Българово"],[6,"2026-12-05T14:00","Локомотив 1926 II","Спартак 1947","Българово"]];
 const stadiumWorks={"42.51244,27.47038":[["Юли 2026","Строителни работи в ход","Нов естествен тревен терен с дренаж на „Лазур“. Клубът съобщава, че изграждането продължава.","https://www.burgascouncil.org/sites/default/files/2026-07/18662-sajt.pdf#page=3","Докладна и писмо на клуба"]],"42.43283,25.61523":[["30.10.2025","Започнато","Възстановяване на тревата на тренировъчното игрище в комплекса „Берое“. Обявен срок до 13.11.2025 и стойност 78 225 лв. без ДДС.","https://www.starazagora.bg/bg/novini/obshtina-stara-zagora-obnovyava-teren-ot-10-dka-na-stadion-beroe/","Община Стара Загора"],["22.08.2025","Официално открито","Обновена лекоатлетическа писта на тренировъчния стадион „Берое“.","https://www.starazagora.bg/bg/novini/kmetat-zhivko-todorov-obnovenata-lekoatleticheska-pista-e-za-nashata-gordost-detsata-shampioni-na-stara-zagora/","Община Стара Загора"],["30.05.2024","Договор","Основен ремонт на лекоатлетическата писта на тренировъчния стадион. Община Стара Загора · Арете Строй ЕООД · УНП 00774-2024-0016.","https://sigma.midt.bg/contracts?bidder=200360121","Справка в СИГМА"]],"42.61863,27.31274":[["03.09.2026","Домакинство на друг терен","Клубът играе в Българово заради продължаващ ремонт на „Арена Созопол“.","https://www.burgas.bg/bg/novini/otlozhiha-macha-mezhdu-neftohimik-i-lokomotiv-ii-pd/","Община Бургас"],["18.06.2026","Обявено приключване","„Арена Созопол“ · Общината обявява приключване на ремонтните дейности по проекта. Записът е за „Арена Созопол“, докато клубът ползва терена в Българово.","https://sozopol.bg/bg/news?page=13","Община Созопол"]],"43.21578,27.9312":[["27.07.2017","Върнат в употреба","Първа тренировка на „Черно море“ на обновения терен на стадион „Тича“.","https://chernomorepfc.bg/bg/първата-тренировка-на-черно-море-на-об/","ПФК Черно море"],["18.06.2017","Полагане на настилката","Започва полагането на новата тревна настилка.","https://chernomorepfc.bg/bg/започнаха-да-слагат-тревата-на-тича/","ПФК Черно море"],["20.12.2016","Започнато","Клубът обявява началото на ремонта на стадион „Тича“.","https://chernomorepfc.bg/bg/започна-ремонтът-на-стадион-тича/","ПФК Черно море"]],"42.13384,24.77158":[["Декември 2020","Договор","Проектиране и изпълнение на строителство за общинската спортна инфраструктура на стадион „Локомотив“ в Пловдив. Общинският съвет посочва месеца на договора.","https://plovdiv.bg/obs/действащи-актове/решение-272-10/","Общински съвет Пловдив"]],"41.57478,23.28478":[["17.03.2023","Публикуван договор","Подмяна на тревната настилка на градския стадион в Сандански. Изпълнител: Джерамис Интернешънъл ЕООД. Публикувана стойност 162 230 лв.","https://app.eop.bg/today/256157","ЦАИС ЕОП · 00572-2022-0033"],["23.11.2022","Обявена поръчка","Цялостна подмяна на тревната настилка на градския стадион.","https://app.eop.bg/today/256157","ЦАИС ЕОП · 00572-2022-0033"]],"42.27535,23.13561":[["31.08.2022","Договор","Коренова зона, поливна система и сондаж на тренировъчното игрище при стадион „Бончук“. УНП 00418-2022-0014.","https://sigma.midt.bg/contracts?bidder=202627726&sort=date-desc","Справка в СИГМА"]],"44.10894,27.25701":[["15.04.2022","Договор","Инженеринг за ремонт на стадион „Луи Айер“ в Силистра. УНП 00030-2021-0053.","https://sigma.midt.bg/contracts?bidder=202627726&sort=date-desc","Справка в СИГМА"]]};
 function renderStadiumWorks(container,key){
   const events=stadiumWorks[key]||[];
@@ -426,7 +430,7 @@ function mountOpponent(panel, venue, venues, selectedKey, league) {
     } catch { if(sequence===weatherSequence)message.textContent='Метеорологичният модел временно е недостъпен.'; }
   }
   const lookup=(club)=>[...venues].filter(([,v])=>v.clubs.includes(club));
-  const stats=(team)=>team[0]>=3?D.turf.find(o=>o[1]===team[4]&&o[2]===team[5]):[...LGO].find(([,clubs])=>clubs.includes(team))?.[0];
+  const stats=(team)=>team[6]==='auxiliary'?undefined:team[0]>=3?D.turf.find(o=>o[1]===team[4]&&o[2]===team[5]):[...LGO].find(([,clubs])=>clubs.includes(team))?.[0];
   const format=(time)=>time.slice(8,10)+'.'+time.slice(5,7)+'.'+time.slice(0,4)+' · '+time.slice(11);
   fixtures.forEach(([,time,home,away],i)=>{
     const option=new Option(home+' — '+away+' · '+format(time),String(i));
@@ -436,27 +440,43 @@ function mountOpponent(panel, venue, venues, selectedKey, league) {
   for(const [key,v] of venues) {
     if(key!==selectedKey)opponents.add(new Option(v.clubs.join(' / ')+' · '+(v.team[3]||v.team[2]),key));
   }
+  const altVenues={
+    'Българово':[6,'','Българово','Терен Българово',42.61863,27.31274],
+    'Суворово':[4,'','Суворово','Градски стадион Суворово',43.32606,27.58225],
+    '57-мо училище':[5,'','София','Игрище на 57-мо училище',null,null]
+  };
+  const nameOf=team=>team?(team[3]||team[2]):'';
   function show(){
     const match=matches.value===''?null:fixtures[Number(matches.value)];
     const rival=match?(venue.clubs.includes(match[2])?match[3]:match[2]):null;
     const shared=rival&&venue.clubs.includes(rival);
     const other=venues.get(opponents.value)||(shared?venue:null);
-    const hosted=match?lookup(match[2]):[];
-    const matchVenue=match?(match[4]||(hosted.length===1?(hosted[0][1].team[3]||hosted[0][1].team[2]):'')):'';
-    summary.textContent=match
-      ? (matchVenue?(match[4]?'Терен по програмата: ':'Терен по каталога на домакина: ')+matchVenue+'.':'Теренът на мача предстои да се потвърди.')+' Програма към 02.12.2026.'
-      : (fixtures.length?'Избери мач от програмата или стадион за сравнение.':'Няма предстоящ мач за този отбор в заредената програма. Можеш да избереш стадион.');
-    const alternate=match?.[4]==='Българово'?[6,'','Българово','Терен Българово',42.61863,27.31274]:null;
-    const home=match?(match[4]?alternate:hosted.length===1&&hosted[0][1].team[3]?hosted[0][1].team:null):null;
-    const passportTeam=home||(match?null:other?.team||venue.team);
+    const host=match?.[2]||'';
+    const hosted=match?lookup(host):[];
+    const usual=hosted.length===1?hosted[0][1].team:null;
+    const moved=Boolean(match?.[4]);
+    const actual=match?(moved?(altVenues[match[4]]||[0,'',match[4],match[4],null,null]):usual):null;
+    const weAreHome=match?venue.clubs.includes(host):false;
+    if(match){
+      summary.textContent=[
+        'Домакин: '+host+(usual?' · обичаен терен '+nameOf(usual):''),
+        'Игрище на мача: '+(actual?nameOf(actual):'предстои потвърждение')+(moved?' · мачът е преместен по програмата':''),
+        'Гост: '+(weAreHome?rival:venue.clubs.find(c=>c===match[3])||match[3]),
+        'Програма към 03.12.2026 · bulgarian-football.com'
+      ].join('\n');
+    }else summary.textContent=fixtures.length?'Избери мач от програмата или стадион за сравнение.':'Няма предстоящ мач за този отбор в заредената програма. Можеш да избереш стадион.';
+    const passportTeam=match?(actual&&actual[4]!==null?actual:null):(other?.team||venue.team);
     panel.querySelector('.match-passport').hidden=!passportTeam;
     if(passportTeam)renderMatchPassport(panel,passportTeam,stats(passportTeam));
-    showWeather(home,match?.[1]);
+    showWeather(actual&&actual[4]!==null?actual:null,match?.[1]);
     table.replaceChildren();
     if(!other&&!rival)return;
-    const a=stats(venue.team),b=other?stats(other.team):null;
+    // Column A: our stadium. Column B: the pitch where the match is played when it is not ours, otherwise the rival's home pitch.
+    const matchElsewhere=match&&actual&&(moved||!weAreHome);
+    const second=matchElsewhere?actual:other?.team||null;
+    const a=stats(venue.team),b=second?stats(second):null;
     const head=table.createTHead().insertRow();
-    for(const text of ['Показател',venue.team[3]||venue.team[2],other?(other.team[3]||other.team[2]):rival]){
+    for(const text of ['Показател','Нашият терен · '+nameOf(venue.team),second?(matchElsewhere?'Игрище на мача · ':'Терен на противника · ')+nameOf(second):'Противник · '+rival]){
       const cell=document.createElement('th');cell.scope='col';cell.textContent=text;head.append(cell);
     }
     const body=table.createTBody();
@@ -465,7 +485,7 @@ function mountOpponent(panel, venue, venues, selectedKey, league) {
       title.scope='row';title.textContent=label;row.append(title);
       row.insertCell().textContent=a?.[i]??'—';row.insertCell().textContent=b?.[i]??'—';
     }
-    if(!b)summary.textContent+=' За терена на противника няма налични данни.';
+    if(!b)summary.textContent+='\nЗа '+(matchElsewhere?'игрището на мача':'терена на противника')+' няма налични сателитни данни.';
   }
   function chooseMatch(){
     const match=matches.value===''?null:fixtures[Number(matches.value)];
@@ -496,6 +516,7 @@ function mountFieldChecks(target, venueKey) {
   function save(entries){
     localStorage.setItem(key,JSON.stringify(entries));
     render(entries);
+    target.closest('.league-detail')?.querySelector('.pitch-operations')?.refreshReport?.();
   }
   function record(data){
     const value=Number(data.get('value'));
@@ -571,7 +592,7 @@ function mountFieldChecks(target, venueKey) {
   target.querySelector('.check-print').onclick=()=>window.print();
   try{render(read());}catch{status.textContent='Записите са недостъпни в този браузър.';}
 }
-const thirdTeams=[[3,"Академик","Свищов","Академик",43.61011,25.36706],[3,"Локомотив","Мездра","Локомотив",43.13919,23.71245],[3,"Ком","Берковица","Мрамор",43.23744,23.10761],[3,"Севлиево","Севлиево","Раковски",43.02411,25.11137],[3,"Бдин 1923","Видин","Георги Бенковски",43.99387,22.86347],[3,"Янтра","Полски Тръмбеш","",43.37458,25.62849],[3,"Левски 2007","Левски","Левски",43.3573,25.1311],[3,"Чавдар","Троян","Чавдар",42.88245,24.70604],[3,"Етър ВТ II","Велико Търново","Трифон Иванов",43.06972,25.60463,"artificial"],[3,"Спартак II","Плевен","Плевен – помощен терен",43.41187,24.60688,"artificial"],[3,"Павликени","Павликени","Ганчо Панев",43.23259,25.31731],[3,"Партизан","Червен бряг","Градски",43.28264,24.07652],[4,"Лудогорец III","Разград","Гнездо на орли",43.53462,26.5276],[4,"Черноморец","Балчик","Градски",43.40867,28.1583],[4,"Волов Шумен 2007","Шумен","Цоньо Василев",43.26763,26.93897],[4,"Черноломец 1919","Попово","Стамо Костов",43.34419,26.2356],[4,"Бенковски","Исперих","Бенковски",43.7047,26.82527],[4,"Септември 98","Тервел","Градски",43.73963,27.41168],[4,"Светкавица 2014","Търговище","Димитър Бурков",43.23564,26.57259],[4,"Олимпик","Златни пясъци","Спортпалас",43.27027,28.0345],[4,"Черно море II","Варна","Корабостроител",null,null],[4,"Ботев (Нови пазар)","Каспичан","Локомотив",43.30928,27.16815],[4,"Септември (Драгоево)","Шумен","Мартин Танушев",null,null],[4,"Рилци","Добрич, кв. Рилци","",null,null],[4,"Девня 2005","Девня, кв. Повеляново","Градски стадион",43.21142,27.64988],[4,"Аксаково","Аксаково","Аксаково",43.25347,27.81816],[4,"Устрем Д","Добрич","Дружба – изкуствен терен",43.55429,27.82578,"artificial"],[4,"Фратрия II","Суворово","Градски",43.32606,27.58225],[4,"Доростол","Силистра","Луи Айер",44.10894,27.25701],[5,"Миньор","Перник","Миньор",42.60664,23.02336],[5,"Оборище","Панагюрище","Орчо войвода",42.51132,24.19059],[5,"Банско тийм","Банско","Св. Петър",41.83376,23.49335],[5,"Струмска слава 1927","Радомир","Христо Радованов",42.53811,22.96166],[5,"Сливнишки герой","Сливница","Сливнишки герой",42.85826,23.03225],[5,"Септември II","Герман","",null,null],[5,"Балкан 1929","Ботевград","Христо Ботев",42.90059,23.78656],[5,"Костинброд 2012","Костинброд","Георги Бенковски",42.83302,23.18798],[5,"Беласица","Петрич","Цар Самуил",41.38932,23.19967],[5,"Славия 1913 II","София","Александър Шаламанов – помощен терен",null,null],[5,"Левски II","София","Летище",42.68769,23.399],[5,"Септември (Симитли)","Крупник","Спартак",41.84322,23.12545],[5,"Кюстендил","Кюстендил","Осогово",42.2763,22.68309],[5,"Национал","София","НСА",42.64532,23.34721],[5,"Ботев 1937","Ихтиман","Христо Ботев",42.43564,23.82837],[5,"ЦСКА III","Костенец","Бенковски",42.30771,23.86546],[5,"Етрополе","Етрополе","Чавдар",42.83082,24.00004],[5,"Пирин 1941","Разлог","Септември",41.87934,23.45276],[6,"Крумовград","Крумовград","Градски стадион",41.47082,25.65133],[6,"Марица","Милево","",42.14576,25.10116],[6,"Спартак 1947","Пловдив","Спартак – Работнически",42.1202,24.75358],[6,"Ямбол 1915","Ямбол","Тунджа",42.48364,26.49426],[6,"Нефтохимик 1962","Бургас","Лазур",42.51244,27.47038],[6,"ОФК Хасково","Хасково","Хасково",41.92719,25.54852],[6,"Родопа","Смолян","Септември",41.56763,24.73929],[6,"Димитровград 1947","Димитровград","Миньор",42.06576,25.5876],[6,"Гигант","Съединение","Градски",42.26309,24.53712],[6,"Созопол","Българово","Терен Българово",42.61863,27.31274],[6,"Розова долина","Казанлък","Севтополис",42.63068,25.39318],[6,"Ботев II","Пловдив","Никола Щерев – Старика",42.10735,24.70756],[6,"Локомотив 1926 II","Пловдив","Локомотив – помощен терен",null,null],[6,"Загорец","Нова Загора","Загорец",42.50046,26.01594],[6,"Марица 1921","Пловдив","Марица",42.15573,24.72103],[6,"Атлетик","Куклен","",42.04027,24.78758],[6,"Секирово","Раковски","Петър Парчевич",42.27018,24.92872],[6,"Левски","Карлово","Васил Левски",42.639,24.81302]];
+const thirdTeams=[[3,"Академик","Свищов","Академик",43.61011,25.36706],[3,"Локомотив","Мездра","Локомотив",43.13919,23.71245],[3,"Ком","Берковица","Мрамор",43.23744,23.10761],[3,"Севлиево","Севлиево","Раковски",43.02411,25.11137],[3,"Бдин 1923","Видин","Георги Бенковски",43.99387,22.86347],[3,"Янтра","Полски Тръмбеш","",43.37458,25.62849],[3,"Левски 2007","Левски","Левски",43.3573,25.1311],[3,"Чавдар","Троян","Чавдар",42.88245,24.70604],[3,"Етър ВТ II","Велико Търново","Трифон Иванов",43.06972,25.60463,"artificial"],[3,"Спартак II","Плевен","Плевен – помощен терен",43.41187,24.60688,"artificial"],[3,"Павликени","Павликени","Ганчо Панев",43.23259,25.31731],[3,"Партизан","Червен бряг","Градски",43.28264,24.07652],[4,"Лудогорец III","Разград","Гнездо на орли",43.53462,26.5276],[4,"Черноморец","Балчик","Градски",43.40867,28.1583],[4,"Волов Шумен 2007","Шумен","Цоньо Василев",43.26763,26.93897],[4,"Черноломец 1919","Попово","Стамо Костов",43.34419,26.2356],[4,"Бенковски","Исперих","Бенковски",43.7047,26.82527],[4,"Септември 98","Тервел","Градски",43.73963,27.41168],[4,"Светкавица 2014","Търговище","Димитър Бурков",43.23564,26.57259],[4,"Олимпик","Златни пясъци","Спортпалас",43.27027,28.0345],[4,"Черно море II","Варна, кв. Аспарухово","Корабостроител (СК „Черно море“)",null,null],[4,"Ботев (Нови пазар)","Каспичан","Локомотив",43.30928,27.16815],[4,"Септември (Драгоево)","Шумен, кв. Дивдядово","Марин Танушев",null,null],[4,"Рилци","Добрич, кв. Рилци","Рилци",null,null],[4,"Девня 2005","Девня, кв. Повеляново","Градски стадион",43.21142,27.64988],[4,"Аксаково","Аксаково","Аксаково",43.25347,27.81816],[4,"Устрем Д","Добрич","Дружба – изкуствен терен",43.55429,27.82578,"artificial"],[4,"Фратрия II","Суворово","Градски",43.32606,27.58225],[4,"Доростол","Силистра","Луи Айер",44.10894,27.25701],[5,"Миньор","Перник","Миньор",42.60664,23.02336],[5,"Оборище","Панагюрище","Орчо войвода",42.51132,24.19059],[5,"Банско тийм","Банско","Св. Петър",41.83376,23.49335],[5,"Струмска слава 1927","Радомир","Христо Радованов",42.53811,22.96166],[5,"Сливнишки герой","Сливница","Сливнишки герой",42.85826,23.03225],[5,"Септември II","с. Герман, София","Герман",null,null],[5,"Балкан 1929","Ботевград","Христо Ботев",42.90059,23.78656],[5,"Костинброд 2012","Костинброд","Георги Бенковски",42.83302,23.18798],[5,"Беласица","Петрич","Цар Самуил",41.38932,23.19967],[5,"Славия 1913 II","София","Александър Шаламанов – помощно игрище",42.67523,23.27192,"auxiliary"],[5,"Левски II","София","Летище",42.68769,23.399],[5,"Септември (Симитли)","Крупник","Спартак",41.84322,23.12545],[5,"Кюстендил","Кюстендил","Осогово",42.2763,22.68309],[5,"Национал","София","НСА",42.64532,23.34721],[5,"Ботев 1937","Ихтиман","Христо Ботев",42.43564,23.82837],[5,"ЦСКА III","Костенец","Бенковски",42.30771,23.86546],[5,"Етрополе","Етрополе","Чавдар",42.83082,24.00004],[5,"Пирин 1941","Разлог","Септември",41.87934,23.45276],[6,"Крумовград","Крумовград","Градски стадион",41.47082,25.65133],[6,"Марица","Милево","",42.14576,25.10116],[6,"Спартак 1947","Пловдив","Спартак – Работнически",42.1202,24.75358],[6,"Ямбол 1915","Ямбол","Тунджа",42.48364,26.49426],[6,"Нефтохимик 1962","Бургас","Лазур",42.51244,27.47038],[6,"ОФК Хасково","Хасково","Хасково",41.92719,25.54852],[6,"Родопа","Смолян","Септември",41.56763,24.73929],[6,"Димитровград 1947","Димитровград","Миньор",42.06576,25.5876],[6,"Гигант","Съединение","Градски",42.26309,24.53712],[6,"Созопол","Българово","Терен Българово",42.61863,27.31274],[6,"Розова долина","Казанлък","Севтополис",42.63068,25.39318],[6,"Ботев II","Пловдив","Никола Щерев – Старика",42.10735,24.70756],[6,"Локомотив 1926 II","Пловдив","Локомотив – помощно игрище",42.13384,24.77158,"auxiliary"],[6,"Загорец","Нова Загора","Загорец",42.50046,26.01594],[6,"Марица 1921","Пловдив","Марица",42.15573,24.72103],[6,"Атлетик","Куклен","",42.04027,24.78758],[6,"Секирово","Раковски","Петър Парчевич",42.27018,24.92872],[6,"Левски","Карлово","Васил Левски",42.639,24.81302]];
 let pilotPending=new URLSearchParams(location.search).get("pilot")==="lazur";
 function updateLeaguePanel(fitLeague=false) {
   const panel=$('league-panel');
@@ -590,10 +611,11 @@ function updateLeaguePanel(fitLeague=false) {
   }
   const matchedByTeam=new Map();
   if(!third)for(const [pitch,teams] of LGO)for(const team of teams)matchedByTeam.set(team,pitch);
-  const surfaceFor=team=>third?D.turf.find(o=>o[1]===team[4]&&o[2]===team[5]):matchedByTeam.get(team);
+  const auxiliary=team=>team?.[6]==='auxiliary';
+  const surfaceFor=team=>auxiliary(team)?null:third?D.turf.find(o=>o[1]===team[4]&&o[2]===team[5]):matchedByTeam.get(team);
   const artificial=(team,pitch)=>team?.[6]==='artificial'||pitch?.[8]==='X';
   const validRating=pitch=>pitch&&/^[A-D]$/.test(pitch[8])&&Number.isFinite(pitch[9]);
-  const ratingText=(pitch,team)=>artificial(team,pitch)?'Изкуствена настилка':validRating(pitch)?pitch[8]+' · '+pitch[9]+'/100':'Без оценка';
+  const ratingText=(pitch,team)=>artificial(team,pitch)?'Изкуствена настилка':auxiliary(team)?'Помощно игрище · без оценка':validRating(pitch)?pitch[8]+' · '+pitch[9]+'/100':'Без оценка';
   const leagueMarks=new Map();
   renderLeagueMarkers=()=>{
     leagueMarks.clear();
@@ -643,7 +665,7 @@ function updateLeaguePanel(fitLeague=false) {
     const color=delta>0?'#087953':delta<0?'#a92c3f':'#586861';
     const change=delta>0?'+'+delta:delta<0?'−'+Math.abs(delta):'0';
     const description='Лятна оценка '+previous[0]+' → '+current[0]+' г. ('+previous[1]+' → '+current[1]+' точки)';
-    return `<span style="color:${color};font-weight:750;white-space:nowrap" title="${description}" aria-label="${description}">${arrow} ${change}</span>`;
+    return `<span style="color:${color};font-weight:750;white-space:nowrap" title="${description}" aria-label="${description}">${arrow} ${change}</span> <small style="color:#586861;white-space:nowrap">${previous[0]}→${current[0]}</small>`;
   };
   const ratings=panel.querySelector('.league-ratings');
   {
@@ -653,7 +675,7 @@ function updateLeaguePanel(fitLeague=false) {
     const rated=ordered.filter(({pitch})=>validRating(pitch)).length;
     ratings.querySelector('summary').textContent='Оценки на стадионите · '+rated+' от '+ordered.length;
     ratings.querySelector('div').innerHTML=`<table class="match-metrics"><thead><tr><th scope="col">Стадион</th><th scope="col">Оценка</th><th scope="col">Лятна промяна</th></tr></thead><tbody>${ordered.map(({key,team,pitch})=>`
-      <tr><th scope="row"><button type="button" data-venue="${esc(key)}">${esc(team[3]||team[1])} · ${esc(team[2])}</button></th><td>${esc(ratingText(pitch,team))}</td><td>${trendFor(pitch)||'—'}</td></tr>`).join('')}</tbody></table><p class="note">Стрелките показват разликата в точки между последните две налични летни оценки. Тирето означава, че няма две оценки за сравнение.</p>`;
+      <tr><th scope="row"><button type="button" data-venue="${esc(key)}">${esc(team[3]||team[1])} · ${esc(team[2])}</button></th><td>${esc(ratingText(pitch,team))}</td><td>${trendFor(pitch)||'—'}</td></tr>`).join('')}</tbody></table><p class="note">Стрелките показват разликата в точки между последните две налични летни оценки (годините са до стрелката). Лятната оценка е за юни–август по Sentinel-2, 0–100 спрямо всички тревни терени в България за същата година. Тирето означава, че няма две оценки за сравнение. <a href="#indices" onclick="showIndices()">Методика</a></p>`;
     ratings.querySelector('div').onclick=event=>{
       const button=event.target.closest('button[data-venue]');
       if(!button)return;
@@ -662,6 +684,47 @@ function updateLeaguePanel(fitLeague=false) {
       detail.querySelector('h3')?.scrollIntoView({block:'nearest'});
     };
   }
+  const checklist=panel.querySelector('.league-checklist');
+  function monthlyDrop(key){
+    const rows=(MONTHLY?.[key]?.rows||[]).filter(r=>Number.isFinite(r[1]));
+    if(rows.length<2)return null;
+    const [prev,last]=rows.slice(-2),delta=last[1]-prev[1];
+    return delta<=-0.10?{delta,from:prev[0],to:last[0]}:null;
+  }
+  function renderChecklist(){
+    checklist.hidden=third;
+    if(third)return;
+    const date=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Sofia'}).format(new Date());
+    const week=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Sofia'}).format(new Date(Date.now()+7*86400000));
+    const fmt=d=>d?d.slice(8,10)+'.'+d.slice(5,7)+'.'+d.slice(0,4):'';
+    const rows=[...venues].map(([key,{team,clubs}])=>{
+      const pitch=surfaceFor(team),synthetic=artificial(team,pitch);
+      const fixture=matchFixtures.find(([id,time,home,away,where])=>id===Number(league.value)&&time.slice(0,10)>=date&&time.slice(0,10)<=week&&clubs.includes(home)&&!where);
+      const reasons=[];
+      if(!synthetic&&validRating(pitch)&&(pitch[8]==='D'||pitch[8]==='C'))reasons.push('Сателит '+pitch[8]+' · '+pitch[9]+'/100 (снимка '+fmt(pitch[12])+')');
+      const drop=!synthetic&&monthlyDrop(key);
+      if(drop)reasons.push('NDVI '+drop.delta.toFixed(2).replace('.',',')+' за периода от '+fmt(drop.to));
+      const summary=window.pitchPassportSummary?.(key)||{};
+      if(summary.needsAction)reasons.push('Инспекция: нужна е намеса');
+      if(summary.overdue)reasons.push('Просрочена повторна проверка от '+fmt(summary.overdue));
+      if(synthetic&&!reasons.length)reasons.push('Изкуствена настилка · сателитът не се прилага');
+      const score=(fixture?2:0)+(reasons.length&&!/^Изкуствена/.test(reasons[0])?3:0)+(summary.lastCheck?0:1);
+      return {key,team,fixture,reasons,last:summary.lastCheck,score};
+    }).sort((a,b)=>b.score-a.score||a.team[3].localeCompare(b.team[3],'bg'));
+    checklist.querySelector('div').innerHTML=`<table class="match-metrics"><thead><tr><th scope="col">Терен</th><th scope="col">Мач до 7 дни</th><th scope="col">Причина за сигнала</th><th scope="col">Последна проверка</th></tr></thead><tbody>${rows.map(r=>`
+      <tr><th scope="row"><button type="button" data-venue="${esc(r.key)}">${esc(r.team[3]||r.team[1])} · ${esc(r.team[2])}</button></th>
+      <td>${r.fixture?esc(r.fixture[2]+' — '+r.fixture[3])+'<br><small>'+esc(fmt(r.fixture[1])+' '+r.fixture[1].slice(11))+'</small>':'—'}</td>
+      <td>${r.reasons.length?r.reasons.map(esc).join('<br>'):'Няма сигнал'}</td>
+      <td>${r.last?esc(fmt(r.last)):'Няма записана проверка'}</td></tr>`).join('')}</tbody></table>
+      <p class="note">Сателитният сигнал е за растителността (A–D и месечен NDVI) и не е измерване на място. Мачовете са по програмата към 03.12.2026; преместените мачове са в профила на клуба. Проверките, инспекциите и плановете засега се пазят само в този браузър.</p>`;
+    checklist.querySelector('div').onclick=event=>{
+      const button=event.target.closest('button[data-venue]');
+      if(!button)return;
+      stadium.value=button.dataset.venue;stadium.onchange();
+      detail.querySelector('h3')?.scrollIntoView({block:'nearest'});
+    };
+  }
+  renderChecklist();
   const current=pilotPending?'42.51244,27.47038':stadium.value;
   stadium.replaceChildren(new Option('Избери стадион',''));
   for(const [key,{team,clubs}] of [...venues].sort((a,b)=>a[1].team[3].localeCompare(b[1].team[3],'bg'))){
@@ -681,9 +744,9 @@ function updateLeaguePanel(fitLeague=false) {
     detail.innerHTML=`<h3>${esc(team[3]||team[1])} · ${esc(team[2])}</h3>
       <p><strong>${synthetic?'Настилка':'Сателитна оценка'}</strong> <span class="badge" style="background:${synthetic?'#245b9e':gcol(matched?.[8])}">${esc(ratingText(matched,team))}</span>${synthetic?'':validRating(matched)?' · '+esc(GN[matched[8]].slice(4)):matched?' · '+esc(GN[matched[8]]||'Липсва валидна оценка'):''}</p>
       <p class="note">Сравнителна оценка по NDVI. <a href="#indices" onclick="showIndices()">Как се тълкува оценката A–D</a></p>
-      <p>${synthetic?'Оценката A–D се прилага за естествена трева.':matched ? 'NDVI '+esc(matched[10]??'–')+' · NDMI '+esc(matched[11]??'–')+' · снимка '+esc(matched[12]??'–') : located?'Липсва съвпадащ терен със сателитни данни.':'Позицията на домакинския терен предстои да се потвърди.'}</p>
+      <p>${synthetic?'Оценката A–D се прилага за естествена трева.':auxiliary(team)?'Маркерът показва спортния комплекс. Помощното игрище още няма потвърден контур, затова не показваме сателитна оценка.':matched ? 'NDVI '+esc(matched[10]??'–')+' · NDMI '+esc(matched[11]??'–')+' · снимка '+esc(matched[12]??'–') : located?'Липсва съвпадащ терен със сателитни данни.':'Позицията на домакинския терен предстои да се потвърди.'}</p>
       ${history?'<h4>Лятна сравнителна оценка по години</h4>'+(trendFor(matched)?'<p class="note">Последна лятна промяна '+trendFor(matched)+'</p>':'')+histSVG(history):''}
-      ${!third?'<section class="league-match lazur-history"></section>':''}
+      ${auxiliary(team)||synthetic?'':'<section class="league-match lazur-history"></section>'}
       <section class="league-match pitch-operations" aria-label="Паспорт на настилката"></section>
       <section class="league-match" aria-label="Сравнение с противника">
         <h4>Мач и терен на противника</h4>
@@ -691,7 +754,7 @@ function updateLeaguePanel(fitLeague=false) {
           <label>Мач <select name="match"><option value="">Избери мач</option></select></label>
           <label>Стадион за сравнение <select name="opponent"><option value="">Избери стадион</option></select></label>
         </div>
-        <p class="match-note" role="status"></p><table class="match-metrics"></table>
+        <p class="match-note" role="status" style="white-space:pre-line"></p><table class="match-metrics"></table>
         <section class="match-passport" hidden></section>
         <section class="match-weather" hidden><h5>Условия на терена на мача</h5><p role="status"></p><a href="https://open-meteo.com/">Open-Meteo · метеорологичен модел</a></section>
         <p class="note"><a href="https://bulgarian-football.com/">Програма на лигата</a></p>
@@ -719,67 +782,29 @@ function updateLeaguePanel(fitLeague=false) {
         <button type="button" class="check-print" disabled>Отчет за печат</button>
         <p class="note">Проверките се пазят в текущия браузър. За сравнение използвай същата точка, уред и настройка.</p>
       </section>
-      <details class="league-journal"><summary>Дневник на поддръжката</summary>
-      <p>Записите се пазят за този стадион в текущия браузър.</p>
-      <form class="league-form">
-        <label>Дата <input type="date" name="date" required></label>
-        <label>Дейност <select name="activity"><option>Аерация</option><option>Опесъчаване</option><option>Подсяване</option><option>Полагане или смяна на чим</option><option>Поливане</option><option>Проверка на място</option></select></label>
-        <label>Статус <select name="state"><option>Планирана</option><option>Извършена</option></select></label>
-        <label>Бележка или измерване <input name="note" maxlength="240" placeholder="Напр. TDR 23 %"></label>
-        <button>Запази</button>
-      </form><p class="league-save" role="status"></p><ul class="league-entries"></ul></details>`;
+`;
     const lazurHistory=detail.querySelector('.lazur-history');
     if(lazurHistory)window.mountStadiumHistory?.(lazurHistory,stadium.value,team[3]||team[1]);
     detail.querySelector('.league-goto').onclick=()=>{
       if(view!=='turf')setView('turf');
-      map.setView(matched?[matched[1],matched[2]]:[team[4],team[5]],17);
+      map.setView(leagueMode&&located?[team[4],team[5]]:matched?[matched[1],matched[2]]:[team[4],team[5]],17);
       if(leagueMode)leagueMarks.get(stadium.value)?.openPopup();
       else if(matched)marks[D.turf.indexOf(matched)]?.openPopup();
       $('map').scrollIntoView({block:'start'});
     };
     const operations=detail.querySelector('.pitch-operations');
-    window.mountPitchOperations?.(operations,stadium.value,(team[3]||team[1])+' · '+team[2],synthetic?'Изкуствена настилка':validRating(matched)?'Тревно покритие по сателитни данни':'Непотвърдена настилка');
+    window.mountPitchOperations?.(operations,stadium.value,(team[3]||team[1])+' · '+team[2],synthetic?'Изкуствена настилка':auxiliary(team)?'Помощно игрище · непотвърдена настилка':validRating(matched)?'Естествена трева (по сателитни данни)':'Непотвърдена настилка',{satellite:validRating(matched)?matched[8]+' · '+matched[9]+'/100 · NDVI '+(matched[10]??'–')+' · снимка '+(matched[12]||'–'):null,onChange:()=>renderChecklist()});
     const opponent=detail.querySelector('[aria-label="Сравнение с противника"]');
     mountOpponent(opponent,venue,venues,stadium.value,Number(league.value));
     const matchSelect=opponent.querySelector('[name=match]');
-    const matchDate=operations.querySelector('.pitch-match-date');
     function syncMatchPlan(){
-      const day=matchSelect.selectedOptions[0]?.dataset.date;
-      if(day&&matchDate){matchDate.value=day;matchDate.dispatchEvent(new Event('change'))}
+      const option=matchSelect.selectedOptions[0];
+      if(option?.dataset.date)operations.setMatch?.({date:option.dataset.date,label:option.textContent});
     }
     syncMatchPlan();
     matchSelect.addEventListener('change',syncMatchPlan);
     renderStadiumWorks(detail.querySelector('.league-works'),stadium.value);
     mountFieldChecks(detail.querySelector('.field-checks'),stadium.value);
-    const storage='surface-league-journal:'+stadium.value;
-    const form=detail.querySelector('.league-journal form');
-    form.elements.date.value=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Sofia'}).format(new Date());
-    const list=detail.querySelector('.league-entries');
-    const status=detail.querySelector('.league-save');
-    function read(){
-      const parsed=JSON.parse(localStorage.getItem(storage)||'[]');
-      return Array.isArray(parsed)?parsed:[];
-    }
-    function display(entries){
-      list.replaceChildren();
-      for(const row of [...entries].sort((a,b)=>String(b.date).localeCompare(String(a.date)))){
-        const li=document.createElement('li');
-        li.textContent=[row.date,row.activity,row.state,row.note].filter(Boolean).join(' · ');
-        list.append(li);
-      }
-    }
-    try{display(read())}catch{status.textContent='Дневникът е недостъпен в този браузър.'}
-    form.onsubmit=event=>{
-      event.preventDefault();
-      const entry=Object.fromEntries(new FormData(form));
-      try{
-        const entries=[...read(),entry];
-        localStorage.setItem(storage,JSON.stringify(entries));
-        display(entries);
-        form.elements.note.value='';
-        status.textContent='Дейността е запазена.';
-      }catch{status.textContent='Дейността не можа да се запази.'}
-    };
   }
   league.onchange=()=>{stadium.value='';updateLeaguePanel(true)};
   stadium.onchange=()=>{
@@ -798,7 +823,8 @@ function updateLeaguePanel(fitLeague=false) {
 
 fetch('leagues.json').then(r=>r.json()).then(j=>{LGT=j;attachLeagues();updateLeaguePanel();if(view==='turf'){extra();render()}}).catch(()=>{});
 fetch('hist.json').then(r=>r.json()).then(h=>{H=h;updateLeaguePanel()}).catch(()=>{});
-fetch('data.json').then(r=>r.json()).then(d=>{D=d;for(const pitch of D.turf){if(pitch[6]==='Пилот Creamino™ в подготовка')pitch[6]=''}attachLeagues();updateLeaguePanel();const h=location.hash.slice(1);setView(publicViews.has(h)?h:'turf')});
+fetch('stadium-monthly.json?v=e2cf602').then(r=>r.json()).then(m=>{MONTHLY=m;updateLeaguePanel()}).catch(()=>{});
+fetch('data.json?v=20261203').then(r=>r.json()).then(d=>{D=d;attachLeagues();updateLeaguePanel();const h=location.hash.slice(1);setView(publicViews.has(h)?h:'turf');if(legacyView){history.replaceState(null,'','#turf');$('sub').textContent='Изгледът „'+legacyView+'“ вече не е част от Surface Map. Показани са спортните терени. '+$('sub').textContent}});
 }
 </script>
 <script>if(matchMedia("(display-mode: standalone)").matches||navigator.standalone){const h=document.querySelector("header");if(h){const b=document.createElement("a");b.href="../me/?app=1";b.textContent="← Surface Me";b.style.cssText="color:#bfe8a6;font-weight:700;margin-right:10px;text-decoration:none";h.prepend(b)}}</script>

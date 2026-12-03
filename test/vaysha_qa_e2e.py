@@ -48,7 +48,7 @@ async def main():
 
         # ---------- satellite map ----------
         ctx = await b.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True)
-        pg = await ctx.new_page(); await pg.goto(BASE + 'map/'); await pg.wait_for_timeout(3500)
+        pg = await ctx.new_page(); await pg.goto(BASE + 'map/#turf'); await pg.wait_for_timeout(3500)
         leaf = await pg.evaluate("typeof L!=='undefined'")
         n = await pg.evaluate("(()=>{let c=0;document.querySelectorAll('.leaflet-container').forEach(()=>{});for(const k in window){}return document.querySelectorAll('.leaflet-tile-loaded').length})()")
         canv = await pg.evaluate("(()=>{const c=document.querySelector('.leaflet-overlay-pane canvas');if(!c)return 0;const x=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let k=0;for(let i=3;i<x.length;i+=4)if(x[i])k++;return k})()")
@@ -158,10 +158,10 @@ async def main():
         check('PR#6 service worker installs and controls the page', ctl)
         await pg.wait_for_timeout(800)
         keys = await pg.evaluate('caches.keys()')
-        check('PR#6 cache named surface-me-v6', 'surface-me-v6' in keys, keys)
+        check('PR#6 cache named surface-me-v7', 'surface-me-v7' in keys, keys)
         check('PR#6 old creamino-me-v4 cache removed after update', 'creamino-me-v4' not in keys, keys)
         check('PR#6 unrelated caches on the origin are kept', 'other-app-v1' in keys, keys)
-        shell = await pg.evaluate("caches.open('surface-me-v6').then(c=>c.keys()).then(k=>k.map(r=>new URL(r.url).pathname))")
+        shell = await pg.evaluate("caches.open('surface-me-v7').then(c=>c.keys()).then(k=>k.map(r=>new URL(r.url).pathname))")
         check('PR#6 app shell and icons precached', all(x in shell for x in ['/me/index.html', '/me/manifest.json', '/me/icon-180.png', '/me/icon-maskable-512.png']), len(shell))
         await ctx.set_offline(True)
         await pg.goto(BASE + 'me/?app=1&offline=1'); await pg.wait_for_timeout(800)
