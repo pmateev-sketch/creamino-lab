@@ -138,7 +138,44 @@ return`<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:${W}px;display:b
 const WT={reservoir:'Язовир',lake:'Езеро',water:'Водоем',pond:'Езерце',basin:'Басейн',lagoon:'Лагуна'};
 const acol=v=>v==null?'#9aa59e':v<0?'#1f6fb2':v<0.1?'#36a3a0':v<0.2?'#c9a227':'#5e8c1f';
 const alg=v=>v==null?['облачно','Няма чиста снимка.']:v<0?['ниско','Бистра вода по сателита.']:v<0.1?['умерено','Леко зеленикава вода.']:v<0.2?['повишено','Вероятно повече водорасли или мътна вода.']:['високо','Вероятен цъфтеж на водорасли или плитко, обрасло място.'];
-let ACT=null;const PT={park:'Парк',village_green:'Градинка',recreation_ground:'Зона за отдих',dog_park:'Парк за кучета'};const cap=t=>t.charAt(0).toUpperCase()+t.slice(1);const eqn=o=>o[3]==='court'?0:o[6]+o[7]+o[8]+(o[9]?1:0);
+let ACT=null;
+const parkCourtLocations={"43.2103,27.93997":["43.20842,27.93057","43.20855,27.93084","43.20795,27.92904","43.2127,27.9492"],"42.67525,23.33961":["42.67726,23.34608","42.67619,23.34604","42.67674,23.34729","42.67664,23.34716","42.67654,23.34702","42.6763,23.34735","42.6764,23.34749","42.6765,23.34762","42.67629,23.34617","42.67639,23.34631","42.67698,23.34655","42.67746,23.34635","42.67736,23.34622","42.68669,23.33733","42.68658,23.33719","42.68645,23.33633","42.68654,23.33651","42.68664,23.33664","42.68636,23.3369","42.68647,23.33705","42.68683,23.33689","42.68674,23.33676","42.68693,23.33702","42.68703,23.34131","42.68734,23.34097","42.6877,23.33456","42.6881,23.33518","42.68748,23.33603","42.687,23.33529","42.6852,23.33541"],"42.49972,27.48197":["42.50087,27.48094"]};
+const parkSports=new Map();
+const activeKey=row=>row[0]+','+row[1];
+function activePlaces(data){
+  const sportsLocations=new Set(D.turf.map(row=>row[1]+','+row[2]));
+  const parks=data.parks.filter(row=>row[3]!=='dog_park');
+  const courtPark=new Map();
+  for(const key of parks.map(activeKey)){
+    for(const court of parkCourtLocations[key]||[])courtPark.set(court,key);
+  }
+  parkSports.clear();
+  const uniqueCourts=new Map();
+  for(const court of data.courts){
+    const key=activeKey(court);
+    const previous=uniqueCourts.get(key);
+    if(previous){
+      previous[2]=[...new Set([...previous[2].split(', '),...court[2].split(', ')])].join(', ');
+      if(!previous[3])previous[3]=court[3];
+    }else uniqueCourts.set(key,[...court]);
+  }
+  const standalone=[];
+  for(const [key,court] of uniqueCourts){
+    const parent=courtPark.get(key);
+    if(parent){
+      const counts=parkSports.get(parent)||new Map();
+      for(const sport of court[2].split(', '))counts.set(sport,(counts.get(sport)||0)+1);
+      parkSports.set(parent,counts);
+    }else if(!sportsLocations.has(key))standalone.push([court[0],court[1],court[3],'court',court[2],court[4]]);
+  }
+  return [...parks,...standalone];
+}
+function parkFacilities(p){
+  const sports=parkSports.get(activeKey(p));
+  return sports?.size?'<div style="margin-top:5px"><strong>Спортове в парка</strong><ul>'+[...sports].sort((a,b)=>a[0].localeCompare(b[0],'bg')).map(([sport,count])=>'<li>'+esc(sport)+' · '+count+'</li>').join('')+'</ul></div>':'';
+}
+const accessNote='<div class="st" style="margin-top:5px">Достъпът е непотвърден · данни от OpenStreetMap.</div>';
+const PT={park:'Парк',village_green:'Градинка',recreation_ground:'Зона за отдих',dog_park:'Парк за кучета'};const cap=t=>t.charAt(0).toUpperCase()+t.slice(1);const eqn=o=>o[3]==='court'?0:o[6]+o[7]+o[8]+(o[9]?1:0);
 const GN={A:'A · горна четвърт',B:'B · над средното',C:'C · под средното',D:'D · долна четвърт',L:'Ниска растителност',X:'Изкуствена настилка',S:'Твърде малък за сателита',"?":'Няма чиста снимка'};
 const GC={A:'#138a45',B:'#7cbf3c',C:'#e3b52b',D:'#d0602a'};
 const gcol=g=>GC[g]||'#9aa59e';
@@ -171,12 +208,12 @@ const V={
  active:{rows:()=>ACT||[],ll:o=>[o[0],o[1]],name:o=>o[2]||(o[3]==='court'?cap(o[4]):PT[o[3]]),town:o=>o[3]==='court'?o[5]+' · '+o[4]:o[5]+' · '+o[4].toLocaleString('bg')+' ha',col:o=>o[3]==='court'?'#7b4fd6':o[3]==='dog_park'?'#b0702a':'#2a9d57',ref:()=>false,
   vis:o=>o[3]==='court'?on.court:o[3]==='dog_park'?on.dog:on.park,badge:o=>o[3]==='court'?['площ.','#7b4fd6']:o[3]==='dog_park'?['кучета','#b0702a']:[o[4]>=10?Math.round(o[4])+' ha':o[4].toFixed(1)+' ha','#2a9d57'],
   sorts:[['area','Най-големи паркове',(a,b)=>(b[3]==='court'?-1:b[4])-(a[3]==='court'?-1:a[4])],['eq','С най-много съоръжения',(a,b)=>eqn(b)-eqn(a)],['town','По населено място',(a,b)=>a[5].localeCompare(b[5],'bg')]],
-  chips:[['park','Паркове'],['court','Площадки'],['dog','Кучешки паркове']],
-  h1:n=>`${n.toLocaleString('bg')} места за спорт без кола`,sub:()=>'Паркове над 1 ha, открити площадки и паркове за кучета от OpenStreetMap.',
-  legend:'<i class="dot" style="background:#2a9d57"></i>парк <i class="dot" style="background:#7b4fd6"></i>площадка<br><i class="dot" style="background:#b0702a"></i>парк за кучета',
-  kpis:v=>[[v.filter(o=>o[3]!=='court'&&o[3]!=='dog_park').length,'парка'],[v.filter(o=>o[3]==='court').length,'площадки'],[v.filter(o=>o[3]==='dog_park').length,'за кучета']],
-  pop:o=>o[3]==='court'?`<h3>${esc(o[2]||cap(o[4]))}</h3><div class="st">Площадка · ${esc(o[4])} · ${esc(o[5])}</div><div class="st" style="margin-top:4px;font-size:11px">Достъпът може да е платен или ограничен – проверете на място.</div>`
-   :`<h3>${esc(o[2]||PT[o[3]])}</h3><div class="st">${PT[o[3]]} · ${esc(o[5])} · ${o[4].toLocaleString('bg')} ha</div><div style="margin-top:5px;font-size:13px">${[o[6]?o[6]+' спортни площадки':'',o[7]?o[7]+' детски площадки':'',o[8]?o[8]+' чешми':'',o[9]?'писта за бягане':''].filter(Boolean).join(' · ')||'<span class="st">Няма отбелязани съоръжения в OpenStreetMap.</span>'}</div>`},
+  chips:[['park','Паркове'],['court','Самостоятелни площадки']],
+  h1:n=>`${n.toLocaleString('bg')} места за движение и спорт`,sub:()=>'Паркове, места за отдих и самостоятелни спортни площадки.',
+  legend:'<i class="dot" style="background:#2a9d57"></i>парк <i class="dot" style="background:#7b4fd6"></i>самостоятелна площадка',
+  kpis:v=>[[v.filter(o=>o[3]!=='court'&&o[3]!=='dog_park').length,'парка'],[v.filter(o=>o[3]==='court').length,'площадки'],[v.filter(o=>parkSports.has(activeKey(o))).length,'парка със спортове']],
+  pop:o=>o[3]==='court'?`<h3>${esc(o[2]||cap(o[4]))}</h3><div class="st">Площадка · ${esc(o[4])} · ${esc(o[5])}</div>${accessNote}`
+   :`<h3>${esc(o[2]||PT[o[3]])}</h3><div class="st">${PT[o[3]]} · ${esc(o[5])} · ${o[4].toLocaleString('bg')} ha</div><div style="margin-top:5px;font-size:13px">${[o[6]?o[6]+' спортни площадки':'',o[7]?o[7]+' детски площадки':'',o[8]?o[8]+' чешми':'',o[9]?'писта за бягане':''].filter(Boolean).join(' · ')||'<span class="st">Няма отбелязани съоръжения в OpenStreetMap.</span>'}</div>${parkFacilities(o)}${accessNote}`},
  water:{rows:()=>D.water||[],ll:o=>[o[0],o[1]],name:o=>o[2]||WT[o[3]]||'Водоем',town:o=>o[5]+' · '+o[4].toLocaleString('bg')+' ha',col:o=>acol(o[8]),ref:()=>false,vis:o=>(on.big&&o[4]>=100)||(on.small&&o[4]<100),
   badge:o=>[alg(o[8])[0],acol(o[8])],
   sorts:[['area','По площ',(a,b)=>b[4]-a[4]],['alg','Най-чисти първо',(a,b)=>(a[8]??9)-(b[8]??9)],['algd','Най-много водорасли',(a,b)=>(b[8]??-9)-(a[8]??-9)],['town','По населено място',(a,b)=>a[5].localeCompare(b[5],'bg')]],chips:[['big','над 100 ha'],['small','10–100 ha']],
@@ -187,7 +224,7 @@ const V={
 };
 const A=()=>V[view];
 const leagueMarkerRenderer=L.svg({padding:0.5});
-function setView(v){syncWorkspace();if(v==='active'&&!ACT){fetch('active.json').then(r=>r.json()).then(j=>{ACT=[...j.parks,...j.courts.map(c=>[c[0],c[1],c[3],'court',c[2],c[4]])];setView('active')});return}view=v;window.setCommunityMapVisible?.(!leagueMode&&v==='active');if(window.CREAMINO_HEAT)CREAMINO_HEAT(!leagueMode&&v==='active');for(const t of document.querySelectorAll('.tab[data-v]'))t.setAttribute('aria-selected',!leagueMode&&t.dataset.v===v);
+function setView(v){syncWorkspace();if(v==='active'&&!ACT){fetch('active.json').then(r=>r.json()).then(j=>{ACT=activePlaces(j);setView('active')});return}view=v;window.setCommunityMapVisible?.(!leagueMode&&v==='active');if(window.CREAMINO_HEAT)CREAMINO_HEAT(!leagueMode&&v==='active');for(const t of document.querySelectorAll('.tab[data-v]'))t.setAttribute('aria-selected',!leagueMode&&t.dataset.v===v);
  on={F:1,S:1,G:1,down:1,nord:1,big:1,small:1,park:1,court:1,dog:1};refOnly=false;sortBy=A().sorts[0][0];
  $('sort').innerHTML=A().sorts.map(([k,l])=>`<option value="${k}">${l}</option>`).join('');
  $('chips').innerHTML=A().chips.map(([k,l])=>`<button class="chip" data-c="${k}" aria-pressed="${k!=='R'}">${l}</button>`).join('');
