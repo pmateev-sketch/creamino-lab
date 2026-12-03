@@ -51,7 +51,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,li:focus-visible{o
 .league-works{margin:12px 0;padding:10px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.league-works summary{cursor:pointer;font-weight:700}.works-list{padding-left:0;margin:6px 0}.works-list li{display:block;cursor:default;padding:8px 0;font-size:13px}.works-list p,.works-empty{margin:4px 0;font-size:13px}.league-works a{overflow-wrap:anywhere}
 </style></head><body>
 <header><b>Ω Surface Map · Сателитна карта</b><a href="https://pointsurface.com/">Point Surface</a>
-<nav class="tabs" aria-label="Изглед на картата"><button class="tab" id="league-mode" type="button" aria-pressed="true">Стадиони по лиги</button><button class="tab" data-v="turf" aria-selected="true">Спортни терени</button><button class="tab" data-v="piste" aria-selected="false">Ски писти</button><button class="tab" data-v="water" aria-selected="false">Открити води</button><button class="tab" data-v="active" aria-selected="false">Активни места</button></nav><a class="method-link" href="#indices">Методика</a></header>
+<nav class="tabs" aria-label="Изглед на картата"><button class="tab" id="league-mode" type="button" aria-pressed="true">Стадиони по лиги</button><button class="tab" data-v="turf" aria-selected="false">Спортни терени</button><button class="tab" data-v="piste" aria-selected="false">Ски писти</button><button class="tab" data-v="golf" aria-selected="false">Голф терени</button></nav><a class="method-link" href="#indices">Методика</a></header>
 <main><div id="map"></div>
 <aside id="browse-panel" hidden><div role="note" style="background:#e9f4f5;color:#0c2730;padding:9px;border:1px solid #b9dadd;border-radius:8px;margin-bottom:8px;font:600 12px/1.5 system-ui,sans-serif">Surface Map · Сателитните индекси не са измерване на влажност, твърдост или безопасност. Проверявайте датата и източника.</div><h1 id="h1"></h1><p class="sub" id="sub"></p>
 <div class="kpis" id="kpis"></div><div class="chips" id="chips"></div><div id="extra"></div>
@@ -90,21 +90,21 @@ button:focus-visible,input:focus-visible,select:focus-visible,li:focus-visible{o
       <p><code>EVI = 2,5 × (NIR − червено) / (NIR + 6 × червено − 7,5 × синьо + 1)</code></p>
     </section>
     <section>
-      <h2>NDSI и NDCI – сняг и води</h2>
+      <h2>NDSI – снежно покритие</h2>
       <p><strong>NDSI</strong> използва зеления и SWIR канала за оценка на снежното покритие по ски пистите. По-високите стойности обикновено показват по-вероятно наличие на сняг. Формула <code>(зелено − SWIR) / (зелено + SWIR)</code>.</p>
-      <p><strong>NDCI</strong> използва червения канал и червения ръб за ориентировъчна оценка на хлорофила в езера и язовири. По-високите стойности могат да показват по-висока концентрация на хлорофил. Формула <code>(червен ръб − червено) / (червен ръб + червено)</code>.</p>
     </section>
   </div>
   <p>NIR означава близък инфрачервен диапазон, а SWIR означава късовълнов инфрачервен диапазон. <a href="https://pointsurface.com/sat-2/">Методика на Point Surface</a></p>
 </details>
-<footer id="foot">Оценката A–D е сравнителен сателитен индекс на растителността (NDVI, Copernicus Sentinel-2) спрямо останалите тревни терени в България за същия период. Не е оценка по FIFA, не мери твърдост и не замества измерване на място; през зимата тревата е в покой. Ски писти: приблизителен дял със сняг по последната достъпна безоблачна снимка, не са проверени работата и безопасността на пистите. Контури: © сътрудници на OpenStreetMap (ODbL) през Overture Maps. Активни места: паркове и площадки от OpenStreetMap, достъпът не е проверен. Открити води: водно огледало и хлорофилен индекс (NDCI), не е анализ на водата. Сателитна основа: Esri World Imagery. Лиги: Wikipedia (сезон 2026/27). Времето: <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0). <a href="privacy.html">Лични данни</a></footer>
+<footer id="foot">Оценката A–D е сравнителен сателитен индекс на растителността (NDVI, Copernicus Sentinel-2) спрямо останалите тревни терени в България за същия период. Не е оценка по FIFA, не мери твърдост и не замества измерване на място; през зимата тревата е в покой. Ски писти: приблизителен дял със сняг по последната достъпна безоблачна снимка, не са проверени работата и безопасността на пистите. Контури: © сътрудници на OpenStreetMap (ODbL) през Overture Maps. Сателитна основа: Esri World Imagery. Лиги: Wikipedia (сезон 2026/27). Времето: <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0). <a href="privacy.html">Лични данни</a></footer>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="lazur-history.js?v=b4547fb"></script>
 <script>
 {
 const TN={F:'Футболен терен',S:'Стадион',G:'Голф игрище'};
 let renderLeagueMarkers=()=>{};
-let leagueMode=!["turf","piste","water","active"].includes(location.hash.slice(1))&&!new URLSearchParams(location.search).has('explore');
+const publicViews=new Set(["turf","piste","golf"]);
+let leagueMode=!publicViews.has(location.hash.slice(1));
 let H={},LGT=null,LGO=new Map(),lg='',RS=null,WX=null;
 const LGN={1:'Първа лига',2:'Втора лига'};
 function attachLeagues(){if(!LGT||!D)return;LGO=new Map();for(const t of LGT.teams){let b=null,bd=1e9;for(const o of D.turf){const d=(o[1]-t[4])**2+((o[2]-t[5])*.74)**2;if(d<bd){bd=d;b=o}}if(Math.sqrt(bd)*111000<250){if(!LGO.has(b))LGO.set(b,[]);LGO.get(b).push(t)}}}
@@ -256,7 +256,7 @@ const V={
  turf:{rows:()=>D.turf,ll:o=>[o[1],o[2]],name:o=>{const t=LGO.get(o);return lg&&t?t.filter(x=>x[0]==lg).map(x=>x[1]).join(' / ')+' · '+t[0][3]:(o[4]||TN[o[0]])},town:o=>{const t=LGO.get(o);return t?o[5]+' · '+[...new Set(t.map(x=>LGN[x[0]]))].join(', '):o[5]},col:o=>o[6]?'#e0a80b':gcol(o[8]),ref:o=>!!o[6],vis:o=>on[o[0]]&&(!refOnly||o[6])&&(!lg||(LGO.get(o)||[]).some(x=>x[0]==lg)),
   badge:o=>o[9]!=null?[o[8]+' '+o[9],gcol(o[8])]:[o[8]==='X'?'изк.':'–','#9aa59e'],
   sorts:[['score','По оценка ↓',(a,b)=>(b[9]??-1)-(a[9]??-1)],['scoreAsc','По оценка ↑',(a,b)=>(a[9]??999)-(b[9]??999)],['town','По град',(a,b)=>a[5].localeCompare(b[5],'bg')]],
-  chips:[['F','Футболни'],['S','Стадиони'],['G','Голф'],['R','Point Surface']],
+  chips:[['F','Футболни'],['S','Стадиони'],['R','Point Surface']],
   h1:n=>`${n.toLocaleString('bg')} тревни терена, оценени от сателита`,sub:()=>`Sentinel-2, данни към ${D.asof}. Сравнителна оценка A–D.`,
   legend:'<b>Оценка</b><br><i class="dot" style="background:#138a45"></i>A <i class="dot" style="background:#7cbf3c"></i>B <i class="dot" style="background:#e3b52b"></i>C <i class="dot" style="background:#d0602a"></i>D<br><i class="dot" style="background:#9aa59e"></i>без оценка <i class="dot" style="background:#e0a80b"></i>Point Surface',
   kpis:v=>{const c={A:0,D:0};v.forEach(o=>{if(o[8] in c)c[o[8]]++});return[[v.length,'терена'],[c.A,'с A'],[c.D,'с D']]},
@@ -285,10 +285,18 @@ const V={
   kpis:v=>[[v.length,'водоема'],[v.filter(o=>o[8]!=null&&o[8]<0).length,'с ниско'],[v.filter(o=>o[6]!=null&&o[6]<70).length,'под 70% вода']],
   pop:o=>`<h3>${esc(o[2]||WT[o[3]]||'Водоем')}</h3><div class="st">${WT[o[3]]||'Водоем'} · ${esc(o[5])} · ${o[4].toLocaleString('bg')} ha</div><div style="margin-top:5px"><span class="badge" style="background:${acol(o[8])}">Водорасли: ${alg(o[8])[0]}</span>${o[8]!=null?' <span class="st">NDCI '+o[8]+'</span>':''}</div><div class="st" style="margin-top:4px">Водно огледало: ${o[6]!=null?Math.round(o[6])+'% от контура':'–'}${o[7]>0?' · лед '+Math.round(o[7])+'%':''} · снимка ${esc(o[9])||'–'}</div><div class="st" style="margin-top:4px;font-size:11px">${alg(o[8])[1]} Сателитен индикатор, не е анализ на водата. Къпане – само на обозначени места; качеството на водата се следи от РЗИ.</div>`}
 };
+V.golf={
+  ...V.turf,
+  rows:()=>D.turf.filter(row=>row[0]==='G'),
+  vis:()=>true,
+  chips:[],
+  h1:n=>n.toLocaleString('bg')+' голф терена',
+  sub:()=>V.turf.sub()+' Оценката обобщава тревното покритие на терена.'
+};
 const A=()=>V[view];
 const leagueMarkerRenderer=L.svg({padding:0.5});
 function setView(v){syncWorkspace();if(v==='active'&&!ACT){fetch('active.json').then(r=>r.json()).then(j=>{ACT=activePlaces(j);setView('active')});return}view=v;window.setCommunityMapVisible?.(!leagueMode&&v==='active');if(window.CREAMINO_HEAT)CREAMINO_HEAT(!leagueMode&&v==='active');for(const t of document.querySelectorAll('.tab[data-v]'))t.setAttribute('aria-selected',!leagueMode&&t.dataset.v===v);
- on={F:1,S:1,G:1,down:1,nord:1,big:1,small:1,park:1,court:1,dog:0};refOnly=false;sortBy=A().sorts[view==='active'&&!activeHere?1:0][0];
+ on={F:1,S:1,G:v==='golf'?1:0,down:1,nord:1,big:1,small:1,park:1,court:1,dog:0};refOnly=false;sortBy=A().sorts[view==='active'&&!activeHere?1:0][0];
  $('sort').innerHTML=A().sorts.map(([k,l])=>`<option value="${k}">${l}</option>`).join('');
  $('sort').value=sortBy;
  $('q').placeholder=v==='active'?'Град, квартал или място…':'Търси град или име…';
@@ -773,12 +781,11 @@ function updateLeaguePanel(fitLeague=false) {
 
 fetch('leagues.json').then(r=>r.json()).then(j=>{LGT=j;attachLeagues();updateLeaguePanel();if(view==='turf'){extra();render()}}).catch(()=>{});
 fetch('hist.json').then(r=>r.json()).then(h=>{H=h;updateLeaguePanel()}).catch(()=>{});
-fetch('data.json').then(r=>r.json()).then(d=>{D=d;for(const pitch of D.turf){if(pitch[6]==='Пилот Creamino™ в подготовка')pitch[6]=''}attachLeagues();updateLeaguePanel();const h=location.hash.slice(1);setView(V[h]?h:new URLSearchParams(location.search).has('explore')?'active':'turf')});
+fetch('data.json').then(r=>r.json()).then(d=>{D=d;for(const pitch of D.turf){if(pitch[6]==='Пилот Creamino™ в подготовка')pitch[6]=''}attachLeagues();updateLeaguePanel();const h=location.hash.slice(1);setView(publicViews.has(h)?h:'turf')});
 }
 </script>
 <script>if(matchMedia("(display-mode: standalone)").matches||navigator.standalone){const h=document.querySelector("header");if(h){const b=document.createElement("a");b.href="../me/?app=1";b.textContent="← Surface Me";b.style.cssText="color:#bfe8a6;font-weight:700;margin-right:10px;text-decoration:none";h.prepend(b)}}</script>
 <script>window.CREAMINO_SB={url:'https://pcjcqzyfbxefiqppyxkn.supabase.co',key:'sb_publishable_XZYmFqcQkGs0POvsjikdmg_r2DjcdMj'};</script>
-<script src="community.js?v=c9ad383"></script>
 <script>
 const indicesGuide = document.getElementById("indices");
 function showIndices() {
