@@ -187,7 +187,7 @@ const V={
 };
 const A=()=>V[view];
 const leagueMarkerRenderer=L.svg({padding:0.5});
-function setView(v){syncWorkspace();if(v==='active'&&!ACT){fetch('active.json').then(r=>r.json()).then(j=>{ACT=[...j.parks,...j.courts.map(c=>[c[0],c[1],c[3],'court',c[2],c[4]])];setView('active')});return}view=v;if(window.CREAMINO_HEAT)CREAMINO_HEAT(v==='active');for(const t of document.querySelectorAll('.tab[data-v]'))t.setAttribute('aria-selected',!leagueMode&&t.dataset.v===v);
+function setView(v){syncWorkspace();if(v==='active'&&!ACT){fetch('active.json').then(r=>r.json()).then(j=>{ACT=[...j.parks,...j.courts.map(c=>[c[0],c[1],c[3],'court',c[2],c[4]])];setView('active')});return}view=v;window.setCommunityMapVisible?.(!leagueMode&&v==='active');if(window.CREAMINO_HEAT)CREAMINO_HEAT(!leagueMode&&v==='active');for(const t of document.querySelectorAll('.tab[data-v]'))t.setAttribute('aria-selected',!leagueMode&&t.dataset.v===v);
  on={F:1,S:1,G:1,down:1,nord:1,big:1,small:1,park:1,court:1,dog:1};refOnly=false;sortBy=A().sorts[0][0];
  $('sort').innerHTML=A().sorts.map(([k,l])=>`<option value="${k}">${l}</option>`).join('');
  $('chips').innerHTML=A().chips.map(([k,l])=>`<button class="chip" data-c="${k}" aria-pressed="${k!=='R'}">${l}</button>`).join('');
@@ -212,7 +212,6 @@ function syncWorkspace(){
   $('browse-panel').hidden=leagueMode;
   $('league-panel').hidden=!leagueMode;
   $('league-mode').setAttribute('aria-pressed',String(leagueMode));
-  window.setCommunityMapVisible?.(!leagueMode);
   requestAnimationFrame(()=>map.invalidateSize());
 }
 $('league-mode').onclick=()=>{leagueMode=true;lg='';setView('turf');$('league-title').focus()};
@@ -677,7 +676,7 @@ fetch('data.json').then(r=>r.json()).then(d=>{D=d;for(const pitch of D.turf){if(
 </script>
 <script>if(matchMedia("(display-mode: standalone)").matches||navigator.standalone){const h=document.querySelector("header");if(h){const b=document.createElement("a");b.href="../me/?app=1";b.textContent="← Surface Me";b.style.cssText="color:#bfe8a6;font-weight:700;margin-right:10px;text-decoration:none";h.prepend(b)}}</script>
 <script>window.CREAMINO_SB={url:'https://pcjcqzyfbxefiqppyxkn.supabase.co',key:'sb_publishable_XZYmFqcQkGs0POvsjikdmg_r2DjcdMj'};</script>
-<script src="community.js?v=5d926a2"></script>
+<script src="community.js?v=c9ad383"></script>
 <script>
 const indicesGuide = document.getElementById("indices");
 function showIndices() {
