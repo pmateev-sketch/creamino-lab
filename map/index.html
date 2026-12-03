@@ -128,6 +128,14 @@ function extra(){const E=$('extra');
   E.innerHTML=`<div class="rs">${RS.map((r,i)=>{const w=WX&&WX[i],[ct,cc]=cond(r,w),dd=w&&w.daily?w.daily.snowfall_sum:null,past=dd?dd.slice(0,3).reduce((a,b)=>a+(b||0),0):null,next=dd?dd.slice(4,7).reduce((a,b)=>a+(b||0),0):null;
    return`<button class="rc" data-r="${i}"><span class="h"><b>${esc(r.name)}</b><span class="badge" style="background:${cc}">${ct}</span></span><small>${r.n} писти · ${r.km.toFixed(1)} km · сателит: ${r.snow!=null?Math.round(r.snow)+'% сняг':'облачно'}${r.date?' ('+r.date.slice(8,10)+'.'+r.date.slice(5,7)+')':''}</small>${w&&w.current?`<small>Сега ${Math.round(w.current.temperature_2m)} °C · вятър ${Math.round(w.current.wind_speed_10m)} km/h · снежна покривка ≈ ${Math.round((w.current.snow_depth||0)*100)} cm</small><small>Нов сняг: последните 3 дни ${Math.round(past)} cm · следващите 3 дни ${Math.round(next)} cm</small>`:(WX?'<small>Няма данни за времето.</small>':'<small>Зареждам времето…</small>')}</button>`}).join('')}</div><p class="note">Условията са оценка от сателита и от метеорологичен модел (Open-Meteo) за средата на курорта. Не отчитат изкуствения сняг и обработката на пистите – проверете курорта преди пътуване.</p>`;
   for(const b of E.querySelectorAll('.rc'))b.onclick=()=>{const r=RS[+b.dataset.r];map.setView([r.lat,r.lon],13)}}
+ else if(view==='active'){
+  const sports=[...new Set((ACT||[]).flatMap(activeSportsFor))].sort((a,b)=>a.localeCompare(b,'bg'));
+  E.innerHTML='<label for="active-sport">Спорт</label><select id="active-sport"><option value="">Всички спортове</option></select>';
+  const filter=$('active-sport');
+  for(const sport of sports)filter.add(new Option(cap(sport),sport));
+  filter.value=activeSport;
+  filter.onchange=()=>{activeSport=filter.value;map.closePopup();render()};
+ }
  else E.innerHTML=''}
 
 function histSVG(R){if(!R||R.length<2)return'';const W=250,H=86,l=22,r=6,t=8,b=16,x=y=>l+(y-2017)/9*(W-l-r),yy=v=>t+(100-v)/100*(H-t-b);
@@ -141,6 +149,14 @@ const alg=v=>v==null?['облачно','Няма чиста снимка.']:v<0?
 let ACT=null;
 const parkCourtLocations={"43.2103,27.93997":["43.20842,27.93057","43.20855,27.93084","43.20795,27.92904","43.2127,27.9492"],"42.67525,23.33961":["42.67726,23.34608","42.67619,23.34604","42.67674,23.34729","42.67664,23.34716","42.67654,23.34702","42.6763,23.34735","42.6764,23.34749","42.6765,23.34762","42.67629,23.34617","42.67639,23.34631","42.67698,23.34655","42.67746,23.34635","42.67736,23.34622","42.68669,23.33733","42.68658,23.33719","42.68645,23.33633","42.68654,23.33651","42.68664,23.33664","42.68636,23.3369","42.68647,23.33705","42.68683,23.33689","42.68674,23.33676","42.68693,23.33702","42.68703,23.34131","42.68734,23.34097","42.6877,23.33456","42.6881,23.33518","42.68748,23.33603","42.687,23.33529","42.6852,23.33541"],"42.49972,27.48197":["42.50087,27.48094"]};
 const parkSports=new Map();
+let activeSport='';
+function activeSportsFor(place){
+  if(place[3]==='court')return place[4].split(', ').filter(Boolean);
+  if(place[3]==='dog_park')return [];
+  const sports=[...(parkSports.get(activeKey(place))?.keys()||[])];
+  if(place[9])sports.push('бягане');
+  return sports;
+}
 const activeKey=row=>row[0]+','+row[1];
 function activePlaces(data){
   const sportsLocations=new Set(D.turf.map(row=>row[1]+','+row[2]));
@@ -206,7 +222,7 @@ const V={
   kpis:v=>[[v.length,'писти'],[v.filter(o=>o[6]>=50).length,'със сняг ≥50%'],[Math.round(v.reduce((a,o)=>a+o[5],0)/1000)+' km','дължина']],
   pop:o=>`<h3>${esc(o[2]||'Ски писта')}</h3><div class="st">${o[4]==='nordic'?'Ски бягане':'Спускане'}${o[3]?' · '+esc(o[3]):''} · ${esc(o[8])} · ${(o[5]/1000).toFixed(1)} km</div><div style="margin-top:5px"><span class="badge" style="background:${scol(o[6])}">${o[6]!=null?Math.round(o[6])+'% сняг':'облачно'}</span> <span class="st">снимка ${esc(o[7])||'–'}</span></div>`},
  active:{rows:()=>ACT||[],ll:o=>[o[0],o[1]],name:o=>o[2]||(o[3]==='court'?cap(o[4]):PT[o[3]]),town:o=>o[3]==='court'?o[5]+' · '+o[4]:o[5]+' · '+o[4].toLocaleString('bg')+' ha',col:o=>o[3]==='court'?'#7b4fd6':o[3]==='dog_park'?'#b0702a':'#2a9d57',ref:()=>false,
-  vis:o=>o[3]==='court'?on.court:o[3]==='dog_park'?on.dog:on.park,badge:o=>o[3]==='court'?['площ.','#7b4fd6']:o[3]==='dog_park'?['кучета','#b0702a']:[o[4]>=10?Math.round(o[4])+' ha':o[4].toFixed(1)+' ha','#2a9d57'],
+  vis:o=>(o[3]==='court'?on.court:o[3]==='dog_park'?on.dog:on.park)&&(!activeSport||activeSportsFor(o).includes(activeSport)),badge:o=>o[3]==='court'?['площ.','#7b4fd6']:o[3]==='dog_park'?['кучета','#b0702a']:[o[4]>=10?Math.round(o[4])+' ha':o[4].toFixed(1)+' ha','#2a9d57'],
   sorts:[['area','Най-големи паркове',(a,b)=>(b[3]==='court'?-1:b[4])-(a[3]==='court'?-1:a[4])],['eq','С най-много съоръжения',(a,b)=>eqn(b)-eqn(a)],['town','По населено място',(a,b)=>a[5].localeCompare(b[5],'bg')]],
   chips:[['park','Паркове'],['court','Самостоятелни площадки'],['dog','Кучешки паркове']],
   h1:n=>`${n.toLocaleString('bg')} места за движение и спорт`,sub:()=>'Паркове, места за отдих и самостоятелни спортни площадки.',
