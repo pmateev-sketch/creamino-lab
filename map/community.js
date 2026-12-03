@@ -29,7 +29,7 @@ if(!CFG.url||!CFG.key){async function mod(){dlg.innerHTML='<h3>Модераци�
  dlg.querySelectorAll('[data-no]').forEach(b=>b.onclick=()=>act(sb.from('places').update({status:'rejected'}).eq('id',b.dataset.no),b));
  dlg.querySelectorAll('[data-hide]').forEach(b=>b.onclick=()=>act(sb.from('reports').update({hidden:true}).eq('id',b.dataset.hide),b))}
 btn.onclick=()=>{dlg.style.display=dlg.style.display==='block'?'none':'block';dlg.innerHTML='<h3>Скоро</h3>Тук ще можете да отбелязвате опасности, да добавяте места за спорт и да споделяте къде спортувате.'};return}
-let sb=null,user=null,admin=false,layer=L.layerGroup().addTo(map),heat=L.layerGroup(),st={};
+let sb=null,user=null,admin=false,layer=L.layerGroup(),heat=L.layerGroup(),st={};
 import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm').then(m=>{sb=m.createClient(CFG.url,CFG.key);
  const chk=()=>{admin=false;if(user)sb.rpc('is_admin').then(({data})=>{admin=!!data;if(dlg.style.display==='block')menu()})};sb.auth.getSession().then(({data})=>{user=data.session&&data.session.user;chk()});sb.auth.onAuthStateChange((_e,s)=>{const was=user&&user.id;user=s&&s.user;if((user&&user.id)!==was)chk();if(dlg.style.display==='block')menu()});load()}).catch(()=>{btn.disabled=true;btn.textContent='Няма връзка'});
 const resolvedReports = new Set();
@@ -39,6 +39,8 @@ function load(){sb.from('live_reports').select('*').then(({data})=>{layer.clearL
    el.querySelectorAll('button').forEach(b=>b.onclick=()=>vote(r.id,b.dataset.v==='1',el));return el}).addTo(layer)})});
  sb.from('approved_places').select('*').then(({data})=>{(data||[]).forEach(p=>L.circleMarker([p.lat,p.lon],{radius:7,color:'#fff',weight:2,fillColor:'#0b6fb8',fillOpacity:1}).bindPopup(`<div class="pop"><h3>${esc(p.name)}</h3><div class="st">${PK[p.kind]||''} · добавено от потребител</div>${p.note?`<div>${esc(p.note)}</div>`:''}</div>`).addTo(layer))});
  sb.from('activity_heat').select('*').then(({data})=>{heat.clearLayers();(data||[]).forEach(h=>L.circle([h.lat,h.lon],{radius:500,stroke:false,fillColor:'#e0703a',fillOpacity:Math.min(.6,.12+h.people*.04)}).bindPopup(`<div class="pop"><b>${ACTV[h.activity]||''}</b><div class="st">${h.people} души за 30 дни</div></div>`).addTo(heat))});}
+window.setCommunityMapVisible=visible=>{visible?layer.addTo(map):layer.remove()};
+window.setCommunityMapVisible(document.getElementById('league-mode')?.getAttribute('aria-pressed')!=='true');
 window.CREAMINO_HEAT=on=>{on?heat.addTo(map):heat.remove()};
 function vote(id,still,el){if(!user){el.querySelector('.row').outerHTML='<small>Влезте от „＋ Сигнал / място“, за да потвърдите.</small>';return}
  sb.from('report_votes').upsert({report_id:id,still_there:still},{onConflict:'report_id,user_id',ignoreDuplicates:false}).then(({error})=>{el.querySelector('.row').outerHTML=`<small>${error?'Не се записа: '+esc(error.message):'Благодарим!'}</small>`;if(!error){if(!still){resolvedReports.add(id);map.closePopup()}load()}})}
