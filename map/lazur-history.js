@@ -22,6 +22,8 @@
     "SAVI отчита влиянието на видимата почва. Подходящ е за проследяване след подсяване или при протрита трева, когато между стръковете има открита почва.",
     "EVI е чувствителен към промени в по-гъста растителност. Използва и синия канал, за да намали част от атмосферното влияние. Сравнявай EVI със стойности на EVI от сходни периоди."
   ];
+  const changeThreshold = 0.10;
+  const signed = new Intl.NumberFormat('bg-BG', {signDisplay: 'always', minimumFractionDigits: 3, maximumFractionDigits: 3});
   const colors = ['#087953', '#245b9e', '#90500e', '#72339e'];
   const formatDate = value => date.format(new Date(value));
 
@@ -35,6 +37,8 @@
       <p class="note"><a href="#indices" onclick="showIndices()">Методика и формули за всички индекси</a></p>
       <p class="lazur-latest" aria-live="polite"></p>
       <div class="lazur-chart"></div>
+      <p class="note">Вертикални линии при промяна от поне 0,10 спрямо предишния валиден период. Червено за спад, синьо за покачване. Прагът служи за преглед на графиката.</p>
+      <ul class="lazur-changes" aria-label="Резки промени по периоди"></ul>
       <details>
         <summary>Стойности по периоди</summary>
         <div style="overflow:auto"><table class="match-metrics">
@@ -51,10 +55,27 @@
       const last = rows.at(-1);
       latest.textContent = `${labels[index]} ${number.format(last[index + 1])} · период от ${formatDate(last[0])}`;
       const points = rows.map((row, i) => [48 + i * 44, 172 - row[index + 1] * 150]);
+      const changes = rows.slice(1).map((row, i) => ({
+        i: i + 1,
+        delta: Number((row[index + 1] - rows[i][index + 1]).toFixed(5))
+      })).filter(({delta}) => Math.abs(delta) >= changeThreshold);
+      const changeColor = delta => delta < 0 ? '#a92c3f' : '#1f5795';
+      const changesList = target.querySelector('.lazur-changes');
+      changesList.replaceChildren(...changes.map(({i, delta}) => {
+        const item = document.createElement('li');
+        item.textContent = `${formatDate(rows[i - 1][0])} → ${formatDate(rows[i][0])} · ${delta < 0 ? 'спад' : 'покачване'} ${signed.format(delta)}`;
+        item.style.color = changeColor(delta);
+        return item;
+      }));
+      changesList.hidden = changes.length === 0;
       chart.innerHTML = `<svg role="img" aria-label="Графика на ${labels[index]} за 12 периода" viewBox="0 0 560 205" style="display:block;width:100%;max-width:560px">
         ${[0, .25, .5, .75, 1].map(tick => {
           const y = 172 - tick * 150;
           return `<path d="M48 ${y}H532" stroke="#bfd3c7"/><text x="42" y="${y + 4}" text-anchor="end" fill="#355448" font-size="12">${String(tick).replace('.', ',')}</text>`;
+        }).join('')}
+        ${changes.map(({i, delta}) => {
+          const [x] = points[i];
+          return `<path d="M${x} 12V172" stroke="${changeColor(delta)}" stroke-width="2" stroke-dasharray="4 3"><title>${formatDate(rows[i][0])} · ${signed.format(delta)}</title></path>`;
         }).join('')}
         <polyline points="${points.map(point => point.join(',')).join(' ')}" fill="none" stroke="${colors[index]}" stroke-width="3"/>
         ${points.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="4" fill="${colors[index]}"><title>${formatDate(rows[i][0])} · ${number.format(rows[i][index + 1])}</title></circle>`).join('')}
