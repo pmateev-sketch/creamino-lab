@@ -144,7 +144,7 @@ const parkSports=new Map();
 const activeKey=row=>row[0]+','+row[1];
 function activePlaces(data){
   const sportsLocations=new Set(D.turf.map(row=>row[1]+','+row[2]));
-  const parks=data.parks.filter(row=>row[3]!=='dog_park');
+  const parks=data.parks;
   const courtPark=new Map();
   for(const key of parks.map(activeKey)){
     for(const court of parkCourtLocations[key]||[])courtPark.set(court,key);
@@ -208,7 +208,7 @@ const V={
  active:{rows:()=>ACT||[],ll:o=>[o[0],o[1]],name:o=>o[2]||(o[3]==='court'?cap(o[4]):PT[o[3]]),town:o=>o[3]==='court'?o[5]+' · '+o[4]:o[5]+' · '+o[4].toLocaleString('bg')+' ha',col:o=>o[3]==='court'?'#7b4fd6':o[3]==='dog_park'?'#b0702a':'#2a9d57',ref:()=>false,
   vis:o=>o[3]==='court'?on.court:o[3]==='dog_park'?on.dog:on.park,badge:o=>o[3]==='court'?['площ.','#7b4fd6']:o[3]==='dog_park'?['кучета','#b0702a']:[o[4]>=10?Math.round(o[4])+' ha':o[4].toFixed(1)+' ha','#2a9d57'],
   sorts:[['area','Най-големи паркове',(a,b)=>(b[3]==='court'?-1:b[4])-(a[3]==='court'?-1:a[4])],['eq','С най-много съоръжения',(a,b)=>eqn(b)-eqn(a)],['town','По населено място',(a,b)=>a[5].localeCompare(b[5],'bg')]],
-  chips:[['park','Паркове'],['court','Самостоятелни площадки']],
+  chips:[['park','Паркове'],['court','Самостоятелни площадки'],['dog','Кучешки паркове']],
   h1:n=>`${n.toLocaleString('bg')} места за движение и спорт`,sub:()=>'Паркове, места за отдих и самостоятелни спортни площадки.',
   legend:'<i class="dot" style="background:#2a9d57"></i>парк <i class="dot" style="background:#7b4fd6"></i>самостоятелна площадка',
   kpis:v=>[[v.filter(o=>o[3]!=='court'&&o[3]!=='dog_park').length,'парка'],[v.filter(o=>o[3]==='court').length,'площадки'],[v.filter(o=>parkSports.has(activeKey(o))).length,'парка със спортове']],
@@ -225,9 +225,9 @@ const V={
 const A=()=>V[view];
 const leagueMarkerRenderer=L.svg({padding:0.5});
 function setView(v){syncWorkspace();if(v==='active'&&!ACT){fetch('active.json').then(r=>r.json()).then(j=>{ACT=activePlaces(j);setView('active')});return}view=v;window.setCommunityMapVisible?.(!leagueMode&&v==='active');if(window.CREAMINO_HEAT)CREAMINO_HEAT(!leagueMode&&v==='active');for(const t of document.querySelectorAll('.tab[data-v]'))t.setAttribute('aria-selected',!leagueMode&&t.dataset.v===v);
- on={F:1,S:1,G:1,down:1,nord:1,big:1,small:1,park:1,court:1,dog:1};refOnly=false;sortBy=A().sorts[0][0];
+ on={F:1,S:1,G:1,down:1,nord:1,big:1,small:1,park:1,court:1,dog:0};refOnly=false;sortBy=A().sorts[0][0];
  $('sort').innerHTML=A().sorts.map(([k,l])=>`<option value="${k}">${l}</option>`).join('');
- $('chips').innerHTML=A().chips.map(([k,l])=>`<button class="chip" data-c="${k}" aria-pressed="${k!=='R'}">${l}</button>`).join('');
+ $('chips').innerHTML=A().chips.map(([k,l])=>`<button class="chip" data-c="${k}" aria-pressed="${k!=='R'&&Boolean(on[k])}">${l}</button>`).join('');
  for(const b of $('chips').children)b.onclick=()=>{const c=b.dataset.c;if(c==='R'){refOnly=!refOnly;b.setAttribute('aria-pressed',refOnly)}else{on[c]=!on[c];b.setAttribute('aria-pressed',!!on[c])}render()};
  extra();$('h1').textContent=A().h1(A().rows().length);$('sub').textContent=A().sub();$('legend').innerHTML=A().legend;render()}
 function render(){
