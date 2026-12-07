@@ -1,0 +1,10 @@
+User-agent: *
+Disallow: /test/
+Disallow: /tools/
+Disallow: /data/
+Disallow: /*.csv$
+Disallow: /results.json
+Disallow: /report_
+Allow: /
+
+Sitemap: https://lab.pointsurface.com/sitemap.xml
